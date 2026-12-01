@@ -6,8 +6,8 @@ local T = ns.Theme
 -- Basic settings, in ns.char: per character or shared by the account, as "Profile / Data" says.
 -- Four tabs: General, Interface & Opacity, Tracker & Waypoints and Profile / Data; the maintenance buttons (reset the
 -- window, the zoom, the filters; what's new) are grouped at the foot, under every tab.
-local WIDTH, HEIGHT = 600, 452
-local PANEL_TOP, PANEL_H = 82, 268 -- where the tabs' pages start, and how tall they are
+local WIDTH, HEIGHT = 600, 508
+local PANEL_TOP, PANEL_H = 82, 324 -- where the tabs' pages start, and how tall they are
 local X = 20                       -- the pages' left margin
 local CONTENT_W = WIDTH - 2 * X
 local LABEL_W = CONTENT_W - 28 - 8 -- a checkbox's text: from after the box to the page's right edge
@@ -290,6 +290,16 @@ local function create()
             ns.char.sharedFilters = value or nil
             ns.UI_FiltersChanged()
         end)
+
+    -- off unless ticked: in combat the focus window is click-through, and stays up
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 8 * TRACKER_STEP, L["Hide the focus window in combat"],
+        function() return ns.char.focusHideInCombat end,
+        function(value) ns.Focus_SetHideInCombat(value) end)
+
+    -- off unless ticked: Questie's tracker opens the game's quest log, as Questie does on its own
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 9 * TRACKER_STEP, L["Clicking a quest in Questie's tracker opens it here"],
+        function() return ns.char.questieOpensHere end,
+        function(value) ns.char.questieOpensHere = value or nil end)
 
     -- the maintenance buttons, at the foot under every tab
     local footer = prefs:CreateTexture(nil, "ARTWORK")

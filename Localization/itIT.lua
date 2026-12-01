@@ -187,6 +187,8 @@ ns.AddLocale({ "itIT" }, {
     ["Main window"] = "Finestra principale",
     ["Tab targets quest creatures and turn-in NPCs first"] = "Tab bersaglia prima creature di quest e PNG di consegna",
     ["Focus window on parchment"] = "Finestra di focus su pergamena",
+    ["Hide the focus window in combat"] = "Nascondi la finestra di focus in combattimento",
+    ["Clicking a quest in Questie's tracker opens it here"] = "Cliccare una missione nel tracciatore di Questie la apre qui",
     ["Target quest creatures and turn-in NPCs"] = "Bersaglia creature di quest e PNG di consegna",
     ["Stop focus"] = "Interrompi il focus",
     ["Track"] = "Segui",

@@ -24,6 +24,12 @@ ns.AddLocale({ "itIT" }, {
         "Si uniscono solo i personaggi del tuo reame (mai di un altro regolamento); ognuno viene ricordato appena entra nel gioco.",
     ["Completed by %s"] = "Completata da %s",
     ["Hide repeatable done"] = "Nascondi ripetibili fatte",
+    ["Hide ignored"] = "Nascondi ignorate",
+    ["Hides the quests you have chosen to ignore (right-click a quest). They never count in the progress bars."] =
+        "Nasconde le missioni che hai scelto di ignorare (clic destro su una missione). Non contano mai nelle barre di avanzamento.",
+    ["Ignore"] = "Ignora",
+    ["Stop ignoring"] = "Non ignorare più",
+    ["Ignored: left out of the progress"] = "Ignorata: esclusa dall'avanzamento",
     ["Hides the repeatable quests you have already turned in once; the ones you have never done still show."] =
         "Nasconde le missioni ripetibili che hai già consegnato una volta; quelle mai fatte restano visibili.",
     ["Repeatable"] = "Ripetibile",
@@ -194,6 +200,8 @@ ns.AddLocale({ "itIT" }, {
     ["Main window"] = "Finestra principale",
     ["Tab targets quest creatures and turn-in NPCs first"] = "Tab bersaglia prima creature di quest e PNG di consegna",
     ["Focus window on parchment"] = "Finestra di focus su pergamena",
+    ["Hide the focus window in combat"] = "Nascondi la finestra di focus in combattimento",
+    ["Clicking a quest in Questie's tracker opens it here"] = "Cliccare una missione nel tracciatore di Questie la apre qui",
     ["Target quest creatures and turn-in NPCs"] = "Bersaglia creature di quest e PNG di consegna",
     ["Stop focus"] = "Interrompi il focus",
     ["Track"] = "Segui",

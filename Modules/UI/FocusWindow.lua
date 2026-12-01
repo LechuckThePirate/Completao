@@ -76,6 +76,14 @@ local function inCombat()
     return InCombatLockdown and InCombatLockdown() and true or false
 end
 
+-- "Hide the focus window in combat" (Preferences, off unless ticked): between PLAYER_REGEN_DISABLED and _ENABLED the
+-- window stays hidden, whatever redraws it meanwhile; leaving combat draws it again. `fighting` follows the events,
+-- inCombat() covers a window first drawn during a fight (a /reload in combat).
+local fighting = false
+local function hiddenForCombat()
+    return ns.char and ns.char.focusHideInCombat and (fighting or inCombat()) or false
+end
+
 -- The quest as the addon knows it; one only in the game's log (not in the data) gets what the log says.
 local function questDef(id)
     local def = ns.FindQuestDef(id)
@@ -615,7 +623,7 @@ local function draw(iconKind, title, r, g, b, content)
         end
     end
     applyStyle()
-    frame:Show()
+    frame:SetShown(not hiddenForCombat())
 end
 
 -- Nothing focused: the window says so, and how to choose another quest.
@@ -986,6 +994,11 @@ function ns.Focus_ToggleHelpers()
     ns.Print(on and L["Quest helpers on."] or L["Quest helpers off: no focus window, waypoints or map markers."])
 end
 
+function ns.Focus_SetHideInCombat(on)
+    ns.char.focusHideInCombat = on or nil
+    ns.Focus_Refresh()
+end
+
 function ns.Focus_Refresh(force)
     relatedSpot = nil
     if ns.HelpersOff() then
@@ -1099,10 +1112,14 @@ pcall(events.RegisterEvent, events, "QUEST_ACCEPTED")
 pcall(events.RegisterEvent, events, "SUPER_TRACKING_CHANGED")
 events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "PLAYER_REGEN_DISABLED" then
+        fighting = true
         applyMouse(true)
+        if frame and hiddenForCombat() then frame:Hide() end
     elseif event == "PLAYER_REGEN_ENABLED" then
+        fighting = false
         applyMouse(false)
         ns.Focus_UpdateTargeting()
+        if ns.char and ns.char.focusHideInCombat then ns.Focus_Refresh() end
     elseif event == "SUPER_TRACKING_CHANGED" then
         ns.Focus_FollowBlizzard()
     elseif event == "QUEST_ACCEPTED" then

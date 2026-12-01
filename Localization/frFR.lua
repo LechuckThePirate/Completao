@@ -24,6 +24,12 @@ ns.AddLocale({ "frFR" }, {
         "Seuls les personnages de votre royaume vont ensemble (jamais ceux d'un autre type de règles) ; chacun est mémorisé dès qu'il se connecte.",
     ["Completed by %s"] = "Terminée par %s",
     ["Hide repeatable done"] = "Masquer les répétables faites",
+    ["Hide ignored"] = "Masquer les ignorées",
+    ["Hides the quests you have chosen to ignore (right-click a quest). They never count in the progress bars."] =
+        "Masque les quêtes que vous avez choisi d'ignorer (clic droit sur une quête). Elles ne comptent jamais dans les barres de progression.",
+    ["Ignore"] = "Ignorer",
+    ["Stop ignoring"] = "Ne plus ignorer",
+    ["Ignored: left out of the progress"] = "Ignorée : hors de la progression",
     ["Hides the repeatable quests you have already turned in once; the ones you have never done still show."] =
         "Masque les quêtes répétables que vous avez déjà rendues une fois ; celles jamais faites restent affichées.",
     ["Repeatable"] = "Répétable",
@@ -196,6 +202,8 @@ ns.AddLocale({ "frFR" }, {
     ["Main window"] = "Fenêtre principale",
     ["Tab targets quest creatures and turn-in NPCs first"] = "Tab cible d'abord les créatures de quête et les PNJ de remise",
     ["Focus window on parchment"] = "Fenêtre de suivi sur parchemin",
+    ["Hide the focus window in combat"] = "Masquer la fenêtre de suivi en combat",
+    ["Clicking a quest in Questie's tracker opens it here"] = "Cliquer sur une quête dans le suivi de Questie l'ouvre ici",
     ["Target quest creatures and turn-in NPCs"] = "Cibler les créatures de quête et les PNJ de remise",
     ["Stop focus"] = "Arrêter la focalisation",
     ["Track"] = "Suivre",

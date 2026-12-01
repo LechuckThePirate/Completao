@@ -314,6 +314,36 @@ describe("Entries", function()
         assert.are.equal(2, total)
     end)
 
+    it("an ignored quest leaves the progress and the work left, until it is done anyway", function()
+        ns.char = {}
+        ns.RegisterEntry({ id = "a", name = "A", category = "zones" })
+        ns.AddQuests("a", { { id = 1, name = "a" }, { id = 2, name = "leatherworking" } })
+        WowMock.done[1] = true
+        assert.is_true(ns.EntryHasWork(ns.entries.a))
+        ns.SetQuestIgnored(2, true)
+        assert.is_true(ns.IsQuestIgnored(2))
+        assert.is_true(ns.QuestSetAside(2))
+        local done, total = ns.EntryProgress(ns.entries.a)
+        assert.are.equal(1, done)
+        assert.are.equal(1, total) -- the bar is full
+        assert.is_false(ns.EntryHasWork(ns.entries.a))
+        WowMock.done[2] = true -- done after all: it counts again
+        assert.is_false(ns.QuestSetAside(2))
+        done, total = ns.EntryProgress(ns.entries.a)
+        assert.are.equal(2, done)
+        assert.are.equal(2, total)
+    end)
+
+    it("unignoring a quest drops the list once it is empty", function()
+        ns.char = {}
+        ns.SetQuestIgnored(2, true)
+        ns.SetQuestIgnored(2, false)
+        assert.is_false(ns.IsQuestIgnored(2))
+        assert.is_nil(ns.char.ignoredQuests)
+        ns.char = nil
+        assert.is_false(ns.IsQuestIgnored(2)) -- before the settings are loaded
+    end)
+
     it("with Hide repeatable done, a repeatable quest turned in once is no work left (unless it is in the log)", function()
         ns.RegisterEntry({ id = "a", name = "A", category = "zones" })
         ns.AddQuests("a", { { id = 2, name = "daily", repeatable = true } })

@@ -176,6 +176,25 @@ describe("QuestMenu", function()
         assert.is_true(#menuOptions() > 0)
     end)
 
+    it("with Navegao!!, offers to navigate there or add it to the route", function()
+        local calls = {}
+        _G.NavegaoAPI = {
+            NavigateTo = function(_, _, _, title) calls[#calls + 1] = "to " .. title return true end,
+            AddStop = function(_, _, _, title) calls[#calls + 1] = "stop " .. title return true end,
+        }
+        ns.CanWaypoint = function(loc) return loc ~= nil end
+        ns.ResolveMap = function() return 1429 end
+        local q = ns.FindQuestDef(166)
+        ns.QuestMenu(WowMock.NewFrame("Button"), q)
+        choose("Navigate")
+        ns.QuestMenu(WowMock.NewFrame("Button"), q)
+        choose("Add to route")
+        _G.NavegaoAPI = nil
+        assert.are.equal(2, #calls)
+        assert.matches("^to ", calls[1])
+        assert.matches("^stop ", calls[2])
+    end)
+
     describe("Ignore", function()
         it("puts the quest aside and back, fading its node in the tree and refreshing the header's bar", function()
             local before = select(2, ns.EntryProgress(ns.entries.vc))

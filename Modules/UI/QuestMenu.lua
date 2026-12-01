@@ -60,8 +60,11 @@ function ns.QuestMenu(anchor, q)
         if tracked then ns.UntrackQuest(q.id) else ns.TrackQuest(q.id) end
         refresh()
     end, { disabled = not onQuest })
-    add(L["Set waypoint"], function() ns.SetWaypoint(loc, step.label) end,
-        { disabled = not (loc and ns.CanWaypoint(loc)) })
+    -- with Navegao!!: a route there, or one more stop on the route (Waypoints.lua)
+    local canGo = loc ~= nil and ns.CanWaypoint(loc)
+    add(L["Navigate"], function() ns.Navigate(loc, step.label) end, { disabled = not (canGo and ns.HasNavegao()) })
+    add(L["Add to route"], function() ns.Navigate(loc, step.label, true) end, { disabled = not (canGo and ns.HasNavegao()) })
+    add(L["Set waypoint"], function() ns.SetWaypoint(loc, step.label) end, { disabled = not canGo })
     add(isEntrance and L["Show entrance"] or L["Show on map"], function() ns.ShowStepOnMap(q, step) end,
         { disabled = not (loc and ns.CanShowMap(loc)) })
     add(L["View chain"], function() ns.UI_OpenQuest(q.entryId, q.id) end,

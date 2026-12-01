@@ -256,6 +256,32 @@ local focusEvents = CreateFrame("Frame")
 pcall(focusEvents.RegisterEvent, focusEvents, "USER_WAYPOINT_UPDATED")
 focusEvents:SetScript("OnEvent", checkFocus)
 
+-- Navegao!! (a separate addon, optional): with it, what the player sends somewhere by hand (the details' Navigate,
+-- an objective clicked in the focus window, the quest menu) becomes a route there, flights, boats and hearthstone
+-- included, instead of a straight-line waypoint; the quest menu can also add the spot to the route as one more stop.
+-- The waypoints the focus window moves on its own as objectives are done stay as they are, so they never undo a route
+-- the player planned. Read when used, so the order the two addons load in doesn't matter.
+function ns.HasNavegao()
+    return type(NavegaoAPI) == "table" and type(NavegaoAPI.NavigateTo) == "function"
+end
+
+-- A route to the spot (or, with `asStop`, one more stop on the route). false without Navegao or a place for it.
+function ns.Navigate(loc, title, asStop)
+    local map = ns.ResolveMap(loc)
+    if not (map and ns.HasNavegao()) then return false end
+    local call = asStop and NavegaoAPI.AddStop or NavegaoAPI.NavigateTo
+    local ok, done = pcall(call, map, loc.x / 100, loc.y / 100, title)
+    if not (ok and done) then return false end
+    ns.Print((asStop and ns.L["Added to the route: %s"] or ns.L["On the way to %s"]):format(title or ""))
+    return true
+end
+
+-- Sends the player to a spot they chose: a route with Navegao, the usual waypoint without it.
+function ns.GoTo(loc, title, tag)
+    if ns.HasNavegao() and ns.Navigate(loc, title) then return true end
+    return ns.SetWaypoint(loc, title, tag)
+end
+
 -- `quiet`: no chat message (the focus window moves the waypoint on its own as objectives are done).
 function ns.SetWaypoint(loc, title, tag, quiet)
     local map = ns.ResolveMap(loc)

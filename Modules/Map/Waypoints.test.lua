@@ -212,4 +212,49 @@ describe("Waypoints", function()
         assert.are.equal(0, holder:GetAlpha())
         _G.OpenWorldMap = nil
     end)
+
+    describe("with Navegao!!", function()
+        local calls
+        before_each(function()
+            calls = {}
+            _G.NavegaoAPI = {
+                NavigateTo = function(map, x, y, title) calls[#calls + 1] = { "to", map, x, y, title } return true end,
+                AddStop = function(map, x, y, title) calls[#calls + 1] = { "stop", map, x, y, title } return true end,
+            }
+        end)
+        after_each(function() _G.NavegaoAPI = nil end)
+
+        it("plans a route to the spot, or adds it to the route as one more stop", function()
+            assert.is_true(ns.HasNavegao())
+            assert.is_true(ns.Navigate(elwynn, "Marshal"))
+            assert.are.same({ "to", 1429, "Marshal" }, { calls[1][1], calls[1][2], calls[1][5] })
+            assert.near(0.421, calls[1][3], 1e-9)
+            assert.near(0.659, calls[1][4], 1e-9)
+            assert.matches("On the way to Marshal", WowMock.lastPrint, 1, true)
+            assert.is_true(ns.Navigate(elwynn, "Marshal", true))
+            assert.are.equal("stop", calls[2][1])
+            assert.matches("Added to the route: Marshal", WowMock.lastPrint, 1, true)
+        end)
+
+        it("GoTo navigates instead of setting a waypoint", function()
+            assert.is_true(ns.GoTo(elwynn, "Marshal"))
+            assert.are.equal(1, #calls)
+            assert.is_nil(WowMock.userWaypoint)
+        end)
+
+        it("without a place, or when Navegao says no, nothing happens; GoTo then sets the usual waypoint", function()
+            assert.is_false(ns.Navigate({ area = 12 }, "Nowhere"))
+            _G.NavegaoAPI.NavigateTo = function() return false end
+            assert.is_false(ns.Navigate(elwynn, "Marshal"))
+            ns.GoTo(elwynn, "Marshal")
+            assert.are.equal(1429, WowMock.userWaypoint.mapID)
+        end)
+    end)
+
+    it("without Navegao!!, GoTo sets the usual waypoint", function()
+        assert.is_false(ns.HasNavegao())
+        assert.is_false(ns.Navigate(elwynn, "Marshal"))
+        ns.GoTo(elwynn, "Marshal")
+        assert.are.equal(1429, WowMock.userWaypoint.mapID)
+    end)
 end)

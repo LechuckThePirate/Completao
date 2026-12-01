@@ -436,7 +436,7 @@ describe("FocusWindow", function()
 
     it("with Navegao!!, clicking an objective plans a route there instead of a waypoint", function()
         local calls = {}
-        _G.NavegaoAPI = { NavigateTo = function(map, x, y, title) calls[#calls + 1] = title return true end }
+        _G.NavegaoAPI = { NavigateTo = function(_, _, _, title) calls[#calls + 1] = title return true end }
         focus()
         WowMock.userWaypoint = nil
         local wolvesLine = lineWith("Wolves")

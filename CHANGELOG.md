@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New: "Hide the focus window in combat" (Preferences, Tracker & Waypoints; off by default). The window hides when a fight starts, and comes back when it ends.
+- New: "Clicking a quest in Questie's tracker opens it here" (Preferences, Tracker & Waypoints; off by default). A click on a quest in Questie's tracker (or "Show in Quest Log" in its menu) opens that quest in Completao!! instead of the game's quest log; quests Completao!! doesn't know still open in the quest log.
+
 ## 2.3.0
 
 - Fixed: a quest's objective in the details panel showed in English even on a translated client, while the description below it was already in that language; it now uses the client's own objective text (from the quest log) when the quest is in your log.

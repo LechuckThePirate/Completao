@@ -163,4 +163,52 @@ describe("QuestTracking", function()
             assert.are.same({ [166] = true, [999] = true }, ns.SavedQuestIds())
         end)
     end)
+
+    describe("Questie's tracker opening quests here", function()
+        local utils, opened, logged
+        before_each(function()
+            opened, logged = {}, {}
+            utils = {}
+            utils.ShowQuestLog = function(_, quest) logged[#logged + 1] = quest.Id end
+            _G.QuestieLoader = { ImportModule = function(_, name) return name == "TrackerUtils" and utils or {} end }
+            ns.UI_ShowQuest = function(id)
+                if id ~= 166 then return false end -- the only quest the addon knows here
+                opened[#opened + 1] = id
+                return true
+            end
+        end)
+
+        it("off (the default), the click goes on to Questie's quest log", function()
+            assert.is_true(ns.HookQuestieTracker())
+            utils:ShowQuestLog({ Id = 166 })
+            assert.are.same({ 166 }, logged)
+            assert.are.same({}, opened)
+        end)
+
+        it("on, a quest the addon knows opens here, any other in Questie's quest log", function()
+            ns.HookQuestieTracker()
+            ns.char.questieOpensHere = true
+            utils:ShowQuestLog({ Id = 166 })
+            utils:ShowQuestLog({ Id = 4242 })
+            assert.are.same({ 166 }, opened)
+            assert.are.same({ 4242 }, logged)
+        end)
+
+        it("wraps only once", function()
+            assert.is_true(ns.HookQuestieTracker())
+            assert.is_false(ns.HookQuestieTracker())
+            ns.char.questieOpensHere = true
+            utils:ShowQuestLog({ Id = 166 })
+            assert.are.same({ 166 }, opened)
+        end)
+
+        it("does nothing without Questie, or with a Questie that no longer has the method", function()
+            _G.QuestieLoader = nil
+            assert.is_false(ns.HookQuestieTracker())
+            _G.QuestieLoader = { ImportModule = function() return {} end }
+            assert.is_false(ns.HookQuestieTracker())
+            _G.QuestieLoader = { ImportModule = function() error("boom") end }
+            assert.is_false(ns.HookQuestieTracker())
+        end)
+    end)
 end)

@@ -45,7 +45,7 @@ describe("Preferences", function()
         -- click-through in combat, click-through while moving, autofocus tracked quests, live focus, follow
         -- Blizzard's tracker, focusing here also sets Blizzard's tracker, hide categories with nothing to do, hide
         -- Blizzard's tracker, Tab targets quest creatures first, focus window on parchment, quest helpers
-        assert.are.equal(17, #checks) -- (the last, same filters in every view, after those below)
+        assert.are.equal(19, #checks) -- (then same filters in every view, hide the focus window in combat, Questie opens here)
         assert.is_true(checks[16]:GetChecked()) -- the quest helpers are on by default
         checks[16]:SetChecked(false); checks[16]:Click()
         assert.is_true(ns.char.helpersOff)
@@ -108,6 +108,20 @@ describe("Preferences", function()
         assert.is_false(ns.Minimap_IsShown())
     end)
 
+    it("hide the focus window in combat and Questie's tracker opening quests here: both off by default", function()
+        local checks = allChecks()
+        assert.is_false(checks[18]:GetChecked())
+        checks[18]:SetChecked(true); checks[18]:Click()
+        assert.is_true(ns.char.focusHideInCombat)
+        checks[18]:SetChecked(false); checks[18]:Click()
+        assert.is_nil(ns.char.focusHideInCombat)
+        assert.is_false(checks[19]:GetChecked())
+        checks[19]:SetChecked(true); checks[19]:Click()
+        assert.is_true(ns.char.questieOpensHere)
+        checks[19]:SetChecked(false); checks[19]:Click()
+        assert.is_nil(ns.char.questieOpensHere)
+    end)
+
     it("the checkboxes' texts stay inside the window, wrapping if they are long", function()
         local labels = WowMock.FindAll(function(f)
             return f._kind == "FontString" and f._parent and f._parent._parent == prefs and f._set.SetWordWrap and f._w ~= nil
@@ -144,7 +158,7 @@ describe("Preferences", function()
                 end
             end
         end
-        assert.are.equal(20, total) -- 17 checkboxes and 3 sliders
+        assert.are.equal(22, total) -- 19 checkboxes and 3 sliders
     end)
 
     it("the opacity while moving comes from the slider", function()

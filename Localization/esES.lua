@@ -187,6 +187,8 @@ ns.AddLocale({ "esES", "esMX" }, {
     ["Main window"] = "Ventana principal",
     ["Tab targets quest creatures and turn-in NPCs first"] = "Tab apunta primero a criaturas de quest y PNJ de entrega",
     ["Focus window on parchment"] = "Ventana de foco en pergamino",
+    ["Hide the focus window in combat"] = "Ocultar la ventana de foco en combate",
+    ["Clicking a quest in Questie's tracker opens it here"] = "Al pulsar una misión en el rastreador de Questie, se abre aquí",
     ["Target quest creatures and turn-in NPCs"] = "Apuntar a criaturas de quest y PNJ de entrega",
     ["Stop focus"] = "Dejar de enfocar",
     ["Track"] = "Seguir",

@@ -47,6 +47,7 @@ function ns.UI_NodeTitleSize(zoom)
 end
 
 local HIGH_LEVEL_ALPHA, LOW_LEVEL_ALPHA = 0.75, 0.88
+local IGNORED_ALPHA = 0.45 -- ignored and not done (QuestState.lua): still there, but out of the way
 local OFF_CHAIN_ALPHA, OFF_CHAIN_LINE_ALPHA = 0.55, 0.35
 local RAIL_W, RAIL_PERIOD = 7, 112
 local RAIL_RUNES, RAIL_IRON = T.MEDIA .. "RailRunes", T.MEDIA .. "RailIron"
@@ -59,6 +60,7 @@ local function showNodeTooltip(btn)
     local alt = status == "done" and not C_QuestLog.IsQuestFlaggedCompleted(q.id) and ns.DoneByAltsText(q.id)
     GameTooltip:AddLine(alt and ns.L["Completed by %s"]:format(alt) or ns.STATUS_LABELS[status], c[1], c[2], c[3])
     if btn.readyToTurnIn then GameTooltip:AddLine(ns.L["Ready to turn in"], 0.35, 1, 0.35) end
+    if ns.QuestSetAside(q.id) then GameTooltip:AddLine(ns.L["Ignored: left out of the progress"], 0.62, 0.62, 0.62) end
     if q.repeatable then GameTooltip:AddLine(ns.L["Repeatable"], REPEATABLE_COLOR[1], REPEATABLE_COLOR[2], REPEATABLE_COLOR[3]) end
     for _, w in ipairs(ns.QuestWarnings(q)) do GameTooltip:AddLine(w, 1, 0.55, 0.1, true) end
     if q.level then
@@ -406,6 +408,7 @@ function Instance:Render(quests, filterFn, selected)
             if ns.IsTooHigh(n.quest) then alpha = HIGH_LEVEL_ALPHA
             elseif ns.IsLowLevel(n.quest) then alpha = LOW_LEVEL_ALPHA end
         end
+        if ns.QuestSetAside(n.quest.id) then alpha = alpha * IGNORED_ALPHA end
         if chainSet and not chainSet[id] then alpha = alpha * OFF_CHAIN_ALPHA end
         b:SetAlpha(alpha)
         b:Show()

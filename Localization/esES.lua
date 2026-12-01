@@ -24,6 +24,12 @@ ns.AddLocale({ "esES", "esMX" }, {
         "Solo se juntan los personajes de tu reino (nunca de otro ruleset); cada uno se recuerda en cuanto entra al juego.",
     ["Completed by %s"] = "Completada por %s",
     ["Hide repeatable done"] = "Ocultar repetibles hechas",
+    ["Hide ignored"] = "Ocultar ignoradas",
+    ["Hides the quests you have chosen to ignore (right-click a quest). They never count in the progress bars."] =
+        "Oculta las quests que has decidido ignorar (clic derecho en una quest). Nunca cuentan en las barras de progreso.",
+    ["Ignore"] = "Ignorar",
+    ["Stop ignoring"] = "Dejar de ignorar",
+    ["Ignored: left out of the progress"] = "Ignorada: fuera del progreso",
     ["Hides the repeatable quests you have already turned in once; the ones you have never done still show."] =
         "Oculta las quests repetibles que ya has entregado alguna vez; las que no has hecho nunca siguen saliendo.",
     ["Repeatable"] = "Repetible",

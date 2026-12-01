@@ -254,6 +254,7 @@ end
 --    at, but only the character's own have something to do (and the other characters' of the account, with
 --    "Consolidate alts" on; a race of the other faction too, with "Show other faction" on);
 --  * repeatable quests already turned in once, with "Hide repeatable done" on.
+--  * the ignored quests (QuestState.lua).
 function ns.EntryHasWork(d)
     if d.category == "professions" and canDoProfession(d) == false then return false end
     if d.category == "classes" and d.classFile and not isOwnClass(d.classFile) then return false end
@@ -262,7 +263,8 @@ function ns.EntryHasWork(d)
     local isEvents = d.category == "events"
     local noRepeatable = ns.char and ns.char.filters and ns.char.filters.hideRepeatable
     for _, q in ipairs(d.quests) do
-        if ns.QuestVisible(q, d) and ns.IsQuestAvailable(q) and (isEvents or not (q.holiday or ns.QuestIsIn(q.id, "events")))
+        if ns.QuestVisible(q, d) and ns.IsQuestAvailable(q) and not ns.IsQuestIgnored(q.id)
+            and (isEvents or not (q.holiday or ns.QuestIsIn(q.id, "events")))
             and not (noRepeatable and q.repeatable and not C_QuestLog.IsOnQuest(q.id) and ns.RepeatableDone and ns.RepeatableDone(q.id)) then
             return true
         end
@@ -272,11 +274,12 @@ end
 
 -- Progress of an entry: quests done / quests the character can see. Repeatable quests don't count (the game
 -- never marks them done), nor do the ones that can't be taken any more because another quest was taken first.
+-- Nor do the ignored ones (QuestState.lua) not done yet.
 function ns.EntryProgress(d)
     local done, total = 0, 0
     for _, q in ipairs(d.quests) do
         local isDone = ns.IsQuestDone(q.id)
-        if ns.QuestVisible(q, d) and not q.repeatable and (isDone or not ns.QuestLostTo(q)) then
+        if ns.QuestVisible(q, d) and not q.repeatable and (isDone or not (ns.QuestLostTo(q) or ns.IsQuestIgnored(q.id))) then
             total = total + 1
             if isDone then done = done + 1 end
         end

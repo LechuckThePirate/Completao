@@ -24,6 +24,12 @@ ns.AddLocale({ "deDE" }, {
         "Nur die Charaktere deines Realms gehören zusammen (nie die eines anderen Regelwerks); jeder wird gespeichert, sobald er sich einloggt.",
     ["Completed by %s"] = "Abgeschlossen von %s",
     ["Hide repeatable done"] = "Erledigte wiederholbare ausblenden",
+    ["Hide ignored"] = "Ignorierte ausblenden",
+    ["Hides the quests you have chosen to ignore (right-click a quest). They never count in the progress bars."] =
+        "Blendet die Quests aus, die du ignorierst (Rechtsklick auf eine Quest). Sie zählen nie in den Fortschrittsbalken.",
+    ["Ignore"] = "Ignorieren",
+    ["Stop ignoring"] = "Nicht mehr ignorieren",
+    ["Ignored: left out of the progress"] = "Ignoriert: zählt nicht zum Fortschritt",
     ["Hides the repeatable quests you have already turned in once; the ones you have never done still show."] =
         "Blendet wiederholbare Quests aus, die du schon einmal abgegeben hast; nie erledigte werden weiter angezeigt.",
     ["Repeatable"] = "Wiederholbar",

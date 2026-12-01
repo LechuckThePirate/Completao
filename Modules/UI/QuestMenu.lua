@@ -49,6 +49,12 @@ function ns.QuestMenu(anchor, q)
         ns.ToggleSavedQuest(q.id)
         refresh()
     end)
+    local ignored = ns.IsQuestIgnored(q.id)
+    add(ignored and L["Stop ignoring"] or L["Ignore"], function()
+        ns.SetQuestIgnored(q.id, not ignored)
+        if ns.UI_ProgressChanged then ns.UI_ProgressChanged() end
+        refresh()
+    end, { disabled = not ignored and ns.IsQuestDone(q.id) })
     local tracked = onQuest and ns.IsQuestTracked(q.id)
     add(tracked and L["Untrack"] or L["Track"], function()
         if tracked then ns.UntrackQuest(q.id) else ns.TrackQuest(q.id) end

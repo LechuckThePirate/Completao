@@ -195,6 +195,8 @@ ns.AddLocale({ "frFR" }, {
     ["Main window"] = "Fenêtre principale",
     ["Tab targets quest creatures and turn-in NPCs first"] = "Tab cible d'abord les créatures de quête et les PNJ de remise",
     ["Focus window on parchment"] = "Fenêtre de suivi sur parchemin",
+    ["Hide the focus window in combat"] = "Masquer la fenêtre de suivi en combat",
+    ["Clicking a quest in Questie's tracker opens it here"] = "Cliquer sur une quête dans le suivi de Questie l'ouvre ici",
     ["Target quest creatures and turn-in NPCs"] = "Cibler les créatures de quête et les PNJ de remise",
     ["Stop focus"] = "Arrêter la focalisation",
     ["Track"] = "Suivre",

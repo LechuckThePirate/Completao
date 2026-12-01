@@ -193,6 +193,8 @@ ns.AddLocale({ "ptBR" }, {
     ["Main window"] = "Janela principal",
     ["Tab targets quest creatures and turn-in NPCs first"] = "Tab seleciona primeiro criaturas de quest e NPCs de entrega",
     ["Focus window on parchment"] = "Janela de foco em pergaminho",
+    ["Hide the focus window in combat"] = "Ocultar a janela de foco em combate",
+    ["Clicking a quest in Questie's tracker opens it here"] = "Clicar numa missão no rastreador do Questie a abre aqui",
     ["Target quest creatures and turn-in NPCs"] = "Selecionar criaturas de quest e NPCs de entrega",
     ["Stop focus"] = "Parar de focar",
     ["Track"] = "Rastrear",

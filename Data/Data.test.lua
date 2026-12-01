@@ -239,6 +239,48 @@ for _, flavor in ipairs(FLAVORS) do
             assert.near(42.6, q.steps[1].y, 0.5)
         end)
 
+        local function stepNamed(id, name)
+            for _, s in ipairs(ns.FindQuestDef(id).steps or {}) do if s.name == name then return s end end
+        end
+
+        it("an item that is only sold has a step where it is sold, in the quest's own zone when it is sold there", function()
+            local brazier = stepNamed(8961, "Hallowed Brazier") -- Three Kings of Flame: a vendor at Chillwind Camp
+            assert.are.equal(28, brazier.area)
+            assert.near(42.8, brazier.x, 0.5)
+            assert.near(83.7, brazier.y, 0.5)
+            assert.is_nil(brazier.mobs) -- vendors are not for the targeting macro
+            local thread = stepNamed(769, "Coarse Thread") -- Kodo Hide Bag: Thunder Bluff's trade supplier, not Booty Bay's
+            assert.are.equal(1638, thread.area)
+            assert.near(43.8, thread.x, 0.5)
+        end)
+
+        it("an item that comes out of another one has a step where that one drops", function()
+            local card = stepNamed(8903, "Stormwind Guard's Card") -- Dangerous Love
+            assert.are.equal(1519, card.area)
+            assert.are.same({ "Stormwind City Guard", "Stormwind City Patroller" }, card.mobs)
+        end)
+
+        it("a quest with no objective to place takes the spot the quest database adds by hand", function()
+            local s = ns.FindQuestDef(1579).steps -- Gaffer Jacks
+            assert.are.equal(1, #s)
+            assert.are.same({ "Fish for Gaffer Jacks", 148 }, { s[1].name, s[1].area })
+            assert.near(35.7, s[1].x, 0.5)
+            assert.near(44.7, s[1].y, 0.5)
+        end)
+
+        if flavor.id == "forever" then it("Forever's new quests take the objective spots the quest database has for them", function()
+            -- The Great Outdoors: one campfire, the one by its giver in Elwynn (campfires are everywhere, one per zone)
+            local s = ns.FindQuestDef(95998).steps
+            assert.are.equal(1, #s)
+            assert.are.same({ "Basic Campfire", 12 }, { s[1].name, s[1].area })
+            assert.near(44.9, s[1].x, 0.5)
+            assert.near(63.2, s[1].y, 0.5)
+            -- The Restless Dead (Hall of Thanes): inside the instance, so a zone and no coordinates
+            local names = {}
+            for _, step in ipairs(ns.FindQuestDef(96394).steps) do names[#names + 1] = step.name end
+            assert.are.same({ "Enraged Apparition", "Tormented Soul" }, names)
+        end) end
+
         it("hand fixes point at quests that exist", function()
             for _, file in ipairs(flavor.overrides) do -- the client's own
                 local code = io.open(file):read("*a"):gsub("%-%-[^\n]*", "") -- without the commented examples

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New: about 120 more quests per client have a spot on the map for their objectives: items that are only sold (at a vendor in the quest's own zone when there is one there, so the thread for "Kodo Hide Bag" is in Thunder Bluff, not Booty Bay), items that come out of another item, the spots the quest database marks by hand ("Fish for Gaffer Jacks"), and around 50 of Forever's new quests ("The Restless Dead", "The Great Outdoors"...).
+- Fixed: an objective found in several zones in equal measure now points to the one where the quest is given, not to an arbitrary one: "Investigate the Blue Recluse" (and, on TBC Anniversary, "The Binding") sent Stormwind's mages and warlocks to Undercity, and "The Great Outdoors" pointed to a campfire in Dun Morogh instead of the one by its giver.
+
 ## 2.3.0
 
 - Fixed: a quest's objective in the details panel showed in English even on a translated client, while the description below it was already in that language; it now uses the client's own objective text (from the quest log) when the quest is in your log.

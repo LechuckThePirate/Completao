@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New: a double click on the main window's header bar minimizes or restores it, as the minimize button does.
 - New: with Navegao!! installed (a separate sat-nav addon), the quest details' "Waypoint" becomes "Navigate" and clicking an objective in the focus window plans a route there (flights, boats, zeppelins and hearthstone included) instead of a straight-line waypoint; the right-click menu adds "Navigate" and "Add to route". The waypoints the focus window moves on its own stay as they were.
 - New: right-click a quest and choose "Ignore" to put it aside for good (a profession's quests you will never do, for instance). An ignored quest leaves the progress bars (the entry's and the header's) and no longer counts as work left, so the bars can be filled without it; it stays in the tree and the lists, faded (struck through in the lists), and "Stop ignoring" brings it back. A new filter, "Hide ignored", takes them out of the views. A quest done anyway counts as done again.
 - New: "Hide the focus window in combat" (Preferences, Tracker & Waypoints; off by default). The window hides when a fight starts, and comes back when it ends.

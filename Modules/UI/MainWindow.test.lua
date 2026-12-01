@@ -1296,4 +1296,46 @@ describe("MainWindow", function()
             assert.are.equal("log", ns.char.view)
         end)
     end)
+
+    describe("double click on the header bar", function()
+        local function click()
+            WowMock.Fire(ns.UI, "OnMouseDown", "LeftButton")
+            WowMock.Fire(ns.UI, "OnMouseUp", "LeftButton")
+        end
+
+        before_each(function() ns.UI.headerBar._mouseOver = true end)
+
+        it("minimizes the window, and again restores it", function()
+            WowMock.time = 10
+            click()
+            assert.is_falsy(ns.UI.minimized)
+            WowMock.time = 10.2
+            click()
+            assert.is_true(ns.UI.minimized)
+            WowMock.time = 11
+            click()
+            WowMock.time = 11.1
+            click()
+            assert.is_false(ns.UI.minimized)
+        end)
+
+        it("two clicks far apart, a drag, or clicks below the bar are no double click", function()
+            WowMock.time = 10
+            click()
+            WowMock.time = 11
+            click()
+            assert.is_falsy(ns.UI.minimized)
+            WowMock.time = 11.1
+            WowMock.Fire(ns.UI, "OnMouseDown", "LeftButton")
+            WowMock.Fire(ns.UI, "OnDragStart", "LeftButton")
+            WowMock.Fire(ns.UI, "OnMouseUp", "LeftButton")
+            assert.is_falsy(ns.UI.minimized)
+            ns.UI.headerBar._mouseOver = false
+            WowMock.time = 12
+            click()
+            WowMock.time = 12.1
+            click()
+            assert.is_falsy(ns.UI.minimized)
+        end)
+    end)
 end)

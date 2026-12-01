@@ -1079,6 +1079,23 @@ local function createFrame()
     minimize:SetScript("OnClick", function() ns.UI_SetMinimized(not frame.minimized) end)
     frame.minimizeButton = minimize
 
+    -- A double click on the header bar minimizes or restores, as the button does. The bar takes no mouse of its own
+    -- (a drag on it moves the window), so the window's clicks are timed, and a drag is no click.
+    local DOUBLE_CLICK = 0.35
+    local lastClick, dragged = 0, false
+    frame:HookScript("OnMouseDown", function() dragged = false end)
+    frame:HookScript("OnDragStart", function() dragged = true end)
+    frame:HookScript("OnMouseUp", function(self, which)
+        if which ~= "LeftButton" or dragged or not bar:IsMouseOver() then return end
+        local now = GetTime()
+        if now - lastClick <= DOUBLE_CLICK then
+            lastClick = 0
+            ns.UI_SetMinimized(not self.minimized)
+        else
+            lastClick = now
+        end
+    end)
+
     -- Preferences: our own gear (Icons/Gear.png), slate, gold on hover
     local gear = CreateFrame("Button", nil, bar)
     gear:SetSize(18, 18)

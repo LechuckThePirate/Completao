@@ -396,7 +396,7 @@ function Instance:Render(quests, filterFn, selected)
             end
         end
         self:fitNodeText(b)
-        if status == "locked" or status == "missed" then
+        if status == "locked" or status == "missed" or ns.QuestSetAside(n.quest.id) then
             b.text:SetTextColor(T.rgba("muted"))
         elseif n.quest.repeatable then
             b.text:SetTextColor(REPEATABLE_COLOR[1], REPEATABLE_COLOR[2], REPEATABLE_COLOR[3])

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New: right-click a quest and choose "Ignore" to put it aside for good (a profession's quests you will never do, for instance). An ignored quest leaves the progress bars (the entry's and the header's) and no longer counts as work left, so the bars can be filled without it; it stays in the tree, faded, and "Stop ignoring" brings it back. A new filter, "Hide ignored", takes them out of the views. A quest done anyway counts as done again.
+- New: right-click a quest and choose "Ignore" to put it aside for good (a profession's quests you will never do, for instance). An ignored quest leaves the progress bars (the entry's and the header's) and no longer counts as work left, so the bars can be filled without it; it stays in the tree and the lists, faded (struck through in the lists), and "Stop ignoring" brings it back. A new filter, "Hide ignored", takes them out of the views. A quest done anyway counts as done again.
 
 ## 2.3.0
 

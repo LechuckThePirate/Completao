@@ -900,6 +900,11 @@ end
 -- The character's progress over everything (each quest once, however many entries it is in), for the header's bar.
 -- Worked out again at most once a second: every quest of the data is looked at.
 local progressCache, progressAt
+-- Ignoring a quest changes the counts at once: the next bar drawn works them out again.
+function ns.UI_ProgressChanged()
+    progressCache = nil
+end
+
 local function globalProgress()
     local now = GetTime()
     if progressCache and progressAt and now - progressAt < 1 then return progressCache[1], progressCache[2] end
@@ -908,7 +913,7 @@ local function globalProgress()
         for _, q in ipairs(d.quests) do
             if not seen[q.id] and not q.repeatable and ns.QuestVisible(q, d) then
                 local isDone = ns.IsQuestDone(q.id)
-                if isDone or not ns.QuestLostTo(q) then
+                if isDone or not (ns.QuestLostTo(q) or ns.IsQuestIgnored(q.id)) then
                     seen[q.id] = true
                     total = total + 1
                     if isDone then done = done + 1 end

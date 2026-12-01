@@ -375,7 +375,7 @@ local function getLine(i)
         if step and step.opens then ns.UI_OpenTracked() return end -- the "no quest focused" hint
         if not (step and step.loc) then return end
         if ns.CanWaypoint(step.loc) then
-            ns.SetWaypoint(step.loc, step.label, step.tag)
+            ns.GoTo(step.loc, step.label, step.tag)
             ns.Focus_Refresh()
         else
             ns.ShowOnMap(step.loc, step.label)
@@ -384,8 +384,11 @@ local function getLine(i)
     button:SetScript("OnEnter", function(self)
         if not (self.step and self.step.loc) then return end
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-        GameTooltip:AddLine(ns.CanWaypoint(self.step.loc) and L["Click to set the waypoint."]
-            or L["Click to show it on the map."], 0.5, 0.8, 1)
+        local hint = L["Click to show it on the map."]
+        if ns.CanWaypoint(self.step.loc) then
+            hint = ns.HasNavegao() and L["Click to navigate there."] or L["Click to set the waypoint."]
+        end
+        GameTooltip:AddLine(hint, 0.5, 0.8, 1)
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", GameTooltip_Hide)

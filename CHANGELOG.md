@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New: with Navegao!! installed (a separate sat-nav addon), the quest details' "Waypoint" becomes "Navigate" and clicking an objective in the focus window plans a route there (flights, boats, zeppelins and hearthstone included) instead of a straight-line waypoint; the right-click menu adds "Navigate" and "Add to route". The waypoints the focus window moves on its own stay as they were.
+
 ## 2.3.0
 
 - Fixed: a quest's objective in the details panel showed in English even on a translated client, while the description below it was already in that language; it now uses the client's own objective text (from the quest log) when the quest is in your log.

@@ -434,6 +434,19 @@ describe("FocusWindow", function()
         end)
     end)
 
+    it("with Navegao!!, clicking an objective plans a route there instead of a waypoint", function()
+        local calls = {}
+        _G.NavegaoAPI = { NavigateTo = function(map, x, y, title) calls[#calls + 1] = title return true end }
+        focus()
+        WowMock.userWaypoint = nil
+        local wolvesLine = lineWith("Wolves")
+        wolvesLine._scripts.OnClick(wolvesLine, "LeftButton")
+        _G.NavegaoAPI = nil
+        assert.are.equal(1, #calls)
+        assert.matches("Wolves", calls[1], 1, true)
+        assert.is_nil(WowMock.userWaypoint)
+    end)
+
     it("takes the mouse only out of combat", function()
         focus()
         assert.is_true(frame:IsMouseEnabled())

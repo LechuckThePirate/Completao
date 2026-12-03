@@ -202,10 +202,6 @@ ns.AddQuests("z11", {
     { id = 98208, name = "Bloom of the Heavens", level = 29, minLevel = 22, faction = "Alliance", objective = "Recover Nord'el for Sylessa Duskwhisper in Menethil Harbor.", desc = "I came to Menethil Harbor from Auberdine, from the great tree Teldrassil, to recover a bloom of great import to my people.\n\nMy people's ship the Flying Osprey crashed here many moons ago, joined with the Kul Tiran Third Fleet. Among its cargo was the flower known as Nord'el--Bloom of the Heavens in your tongue--bloomed under a full moon at the peak of Mount Hyjal, our former home.\n\nPlease help me retrieve it! The wreckage is just south of the city, but it is inhabited by fierce murloc raiders!" },
 })
 
-ns.AddQuests("z12", {
-    { id = 95771, name = "A Taste of Darkness", level = 10, minLevel = 6 },
-})
-
 ns.AddQuests("z141", {
     { id = 97979, name = "The Goddess Provides", level = 1, minLevel = 1, faction = "Alliance", giver = "Shanda", start = { npc = "Shanda", area = 141, x = 59.2, y = 40.4 }, finish = { npc = "Shanda", area = 141, x = 59.2, y = 40.4 }, objective = "Cast Elune's Light and Shadowmeld.", desc = "You are born kaldorei--the children of the stars--and have inherited a birthright unlike any other in this world. Elune's grace may illuminate our strengths, helping our strikes hit true, or it may help conceal us just as the moon may eclipse the sun.\n\nOur Long Vigil after the defense of Mount Hyjal has ended, and we have joined an Alliance of others--which you will meet in due time. For now, you are nestled in the boughs of Teldrassil.\n\nDemonstrate Mother Moon's gifts, and bask in her blessings." },
 })

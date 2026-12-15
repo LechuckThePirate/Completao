@@ -240,7 +240,7 @@ local function entriesOf(catId)
     local hideDone = ns.char and ns.char.hideDone
     for _, d in ipairs(ns.entryList) do
         if d.category == catId and (zoneFilter == "" or sortKey(d):find(zoneFilter, 1, true))
-            and (not HIDE_WHEN_EMPTY[catId] or select(2, ns.EntryProgress(d)) > 0)
+            and (not HIDE_WHEN_EMPTY[catId] or ns.EntryHasQuests(d))
             and not (hideDone and not (d.id == selectedId and not searchMode) and not ns.EntryHasWork(d)) then
             items[#items + 1] = d
         end
@@ -1755,21 +1755,23 @@ local function onQuestSelected(questID)
     if def and ns.entries[def.entryId] then ns.UI_OpenQuest(def.entryId, def.id) end
 end
 
+-- Only the player's clicks on a quest in the log count, not every change of its selection: the game changes it
+-- on its own (after a turn-in the log selects its first quest) and so do other addons, and following those
+-- made the window jump to another zone by itself.
 ns.UI_QuestSelected = onQuestSelected
 if QuestMapFrame_ShowQuestDetails then hooksecurefunc("QuestMapFrame_ShowQuestDetails", onQuestSelected) end
--- Whatever the log's UI is, clicking a quest ends up selecting it here (our own selections are flagged).
--- The game's own table: a hook on ns.QuestLog would only see the addon's calls.
-if _G.C_QuestLog and _G.C_QuestLog.SetSelectedQuest then
-    hooksecurefunc(_G.C_QuestLog, "SetSelectedQuest", function(questID)
-        if not ns.quietSelect and questID and questID > 0 then onQuestSelected(questID) end
-    end)
+
+-- The classic log's title buttons: the row clicked is the button's id plus the list's scroll offset. A click on a
+-- header (it folds the header) and a modified click (shift links the quest in chat) don't open anything.
+function ns.UI_QuestLogTitleClicked(button, mouseButton)
+    if mouseButton and mouseButton ~= "LeftButton" then return end
+    if IsModifiedClick and IsModifiedClick() then return end
+    local offset = QuestLogListScrollFrame and FauxScrollFrame_GetOffset and FauxScrollFrame_GetOffset(QuestLogListScrollFrame) or 0
+    local index = button and button.GetID and button:GetID() + offset
+    local info = index and index > 0 and C_QuestLog.GetInfo(index)
+    if info and not info.isHeader then onQuestSelected(info.questID) end
 end
-if QuestLog_SetSelection then
-    hooksecurefunc("QuestLog_SetSelection", function(index)
-        local info = index and index > 0 and C_QuestLog.GetInfo(index)
-        if info and not info.isHeader then onQuestSelected(info.questID) end
-    end)
-end
+if QuestLogTitleButton_OnClick then hooksecurefunc("QuestLogTitleButton_OnClick", ns.UI_QuestLogTitleClicked) end
 
 ns.UI_QuestLogChanged = onQuestLogToggled
 if ToggleQuestLog then hooksecurefunc("ToggleQuestLog", onQuestLogToggled) end

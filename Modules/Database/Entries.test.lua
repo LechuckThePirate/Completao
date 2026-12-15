@@ -107,6 +107,16 @@ describe("Entries", function()
         assert.is_true(ns.EntryHasWork(ns.entries.e))
     end)
 
+    it("an entry of repeatable quests only has quests to show, though no progress to count", function()
+        ns.RegisterEntry({ id = "dmf", name = "Darkmoon Faire", category = "events" })
+        ns.RegisterEntry({ id = "none", name = "Nothing for you", category = "events" })
+        ns.AddQuests("dmf", { { id = 7930, name = "5 Tickets", level = 60, minLevel = 6, repeatable = true } })
+        ns.AddQuests("none", { { id = 7931, name = "Old one", hidden = true } })
+        assert.are.equal(0, select(2, ns.EntryProgress(ns.entries.dmf)))
+        assert.is_true(ns.EntryHasQuests(ns.entries.dmf))
+        assert.is_false(ns.EntryHasQuests(ns.entries.none))
+    end)
+
     describe("classes and races", function()
         before_each(function()
             for _, c in ipairs({ { "MAGE", "Mage" }, { "WARRIOR", "Warrior" } }) do

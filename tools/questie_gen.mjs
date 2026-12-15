@@ -1,7 +1,8 @@
 // Usage: node tools/questie_gen.mjs [--flavor forever|vanilla|tbc]   (default: forever)
 // Generates the quest data of Data/<Flavor>/Generated/ from Questie's database of that client (see questie_db.mjs;
 // set QUESTIEDB_TOC to the QuestieDB_<Flavor>.toc if Questie is somewhere else): Classic.lua (dungeons, raids and battlegrounds), Zones.lua,
-// Classes.lua, Races.lua, Professions.lua, Extra.lua (events and miscellaneous) and Entrances.lua.
+// Classes.lua, Races.lua, Professions.lua, Extra.lua (events and miscellaneous), Entrances.lua and, for Forever,
+// Steps.lua (the objective spots of its new quests).
 // Questie's databases already have their own corrections applied and their map points in the coordinates of
 // their client, so nothing is converted here.
 //
@@ -26,11 +27,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 //    id), those whose quests are all done inside, and areas Questie's dungeons.lua does not list
 //  * sorts: quest sorts on top of the common ones
 //  * zonelessByNpc: quests Questie files under no zone go to the zone of their NPC (see below)
+//  * stepsFor: generated files of other tools whose quests get their missing steps from here (Steps.lua)
 const CLASSIC_RACES = [[1, "Human"], [2, "Orc"], [3, "Dwarf"], [4, "Night Elf"], [5, "Undead"], [6, "Tauren"], [7, "Gnome"], [8, "Troll"]];
 const CLASSIC_MASKS = { all: 255, alliance: 77, horde: 178, bits: 8 };
 const FLAVORS = {
     forever: { name: "Forever", zones: ["support", "Forever", "Zones"], overrides: "Data/Forever/Overrides.lua",
-        maps: [[1411, 1459], [2480, 9999]], races: CLASSIC_RACES, raceMasks: CLASSIC_MASKS, zonelessByNpc: true },
+        maps: [[1411, 1459], [2480, 9999]], races: CLASSIC_RACES, raceMasks: CLASSIC_MASKS, zonelessByNpc: true,
+        stepsFor: ["Forever.lua", "ForeverNew.lua"] },
     vanilla: { name: "Vanilla", zones: ["support", "Zones"], overrides: "Data/Classic/Overrides.lua",
         maps: [[1411, 1459]], races: CLASSIC_RACES, raceMasks: CLASSIC_MASKS },
     tbc: { name: "TBC", zones: ["support", "Zones"], overrides: "Data/Classic/Overrides.lua",
@@ -296,12 +299,13 @@ for (const [area, ids] of core) {
 // locations and steps
 // an NPC's location: preferred zone (its most common) and first coordinate; NPCs inside an instance have
 // coordinates -1 and are emitted without a position
+const npcHome = (n) => { const spawns = keyed(n[7]); return spawns[n[9]] ? n[9] : Math.min(...Object.keys(spawns).map(Number)); };
 function location(npcId) {
     const n = npc(npcId);
     const parts = [`npc = ${lua(n[1])}`];
     const spawns = keyed(n[7]);
     if (Object.keys(spawns).length) {
-        const zone = spawns[n[9]] ? n[9] : Math.min(...Object.keys(spawns).map(Number));
+        const zone = npcHome(n);
         const c = spawns[zone]?.[0];
         if (c && c[0] >= 0) parts.push(`area = ${zone}`, `x = ${f1(c[0])}`, `y = ${f1(c[1])}`);
     }
@@ -330,12 +334,18 @@ function densest(pts) {
 
 // `key`: "name" for the objectives, "npc" for the place where a quest starts or ends. `mobs`: the names of the
 // creatures that drop the item (an item objective), as { name -> its spawn points per zone }: the ones that
-// spawn in the zone the step is placed in come along, the most numerous first.
-function stepFrom(name, byZone, key = "name", mobs = null) {
+// spawn in the zone the step is placed in come along, the most numerous first. The step goes to the zone with the
+// most points; on a tie, to one of the `home` zones (where the quest starts or ends: the campfire "The Great
+// Outdoors" sends you to is the one next to its giver, not the one in the zone with the lowest id). With
+// `homeFirst` (something any vendor of a kind sells, like thread) a home zone wins whatever the numbers.
+function stepFrom(name, byZone, key = "name", mobs = null, home = null, homeFirst = false) {
     if (!name) return null;
     let bestZone, bestPts;
+    const rank = (zone) => (home?.has(Number(zone)) ? 0 : 1);
+    const order = (zone, pts) => [homeFirst ? rank(zone) : 0, -pts.length, rank(zone), Number(zone)];
+    const before = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
     for (const [zone, pts] of Object.entries(byZone)) {
-        if (!bestPts || pts.length > bestPts.length || (pts.length === bestPts.length && Number(zone) < Number(bestZone))) { bestZone = zone; bestPts = pts; }
+        if (!bestPts || before(order(zone, pts), order(bestZone, bestPts))) { bestZone = zone; bestPts = pts; }
     }
     if (!bestPts) return null;
     const dropped = mobs ? [...mobs].map(([n, zones]) => [n, zones[bestZone] ?? 0]).filter(([, count]) => count > 0)
@@ -348,29 +358,47 @@ function stepFrom(name, byZone, key = "name", mobs = null) {
 }
 const addSpawns = (acc, spawns) => { for (const [zone, list] of Object.entries(keyed(spawns))) (acc[zone] ??= []).push(...list); };
 
-// the creatures that drop an item, by name: { name -> { zone -> number of spawn points } } (as many as
-// itemSpawns looks at)
-function itemDroppers(it) {
-    const out = new Map();
+// Where an item is found: { spawns: { zone -> points }, mobs }. The creatures that drop it and the objects that hold
+// it; failing that, the vendors that sell it; failing that, wherever the items it comes out of (a crate, a bag) are
+// found. `mobs`: the creatures that drop it (or the item it comes out of), by name, as { name -> { zone -> number of
+// spawn points } }; never the vendors, as the targeting macro only looks for enemies.
+const CONTAINER_HOPS = 2;
+// a list of ids that may come as a single number
+const idList = (x) => (x == null ? [] : typeof x === "number" ? [x] : Array.isArray(x) ? x : Object.values(x));
+function itemSources(it, hops = 0) {
+    const spawns = {}, mobs = new Map();
     let used = 0;
     for (const id of it[2] ?? []) {
-        if (used >= MAX_SOURCES) break;
         const n = npc(id);
-        if (!n) continue;
+        if (used >= MAX_SOURCES || !n) continue;
         used++;
-        const zones = out.get(n[1]) ?? {};
+        addSpawns(spawns, n[7]);
+        const zones = mobs.get(n[1]) ?? {};
         for (const [zone, list] of Object.entries(keyed(n[7]))) zones[zone] = (zones[zone] ?? 0) + list.length;
-        out.set(n[1], zones);
+        mobs.set(n[1], zones);
     }
-    return out;
+    for (const id of it[3] ?? []) if (used < MAX_SOURCES && object(id)) { addSpawns(spawns, object(id)[4]); used++; }
+    if (Object.keys(spawns).length) return { spawns, mobs };
+    for (const id of idList(it[14]).slice(0, MAX_SOURCES)) if (npc(id)) addSpawns(spawns, npc(id)[7]);
+    if (Object.keys(spawns).length) return { spawns, mobs: null, sold: true };
+    if (hops < CONTAINER_HOPS) {
+        for (const id of idList(it[4])) {
+            const container = item(id);
+            if (!container) continue;
+            const from = itemSources(container, hops + 1);
+            for (const [zone, list] of Object.entries(from.spawns)) (spawns[zone] ??= []).push(...list);
+            for (const [name, zones] of from.mobs ?? []) mobs.set(name, zones);
+        }
+    }
+    return { spawns, mobs: mobs.size ? mobs : null };
 }
 
-// where an item is found: the spawns of what drops it and of the objects that hold it
-function itemSpawns(it) {
+// where a creature or an object that Questie names by its kind spawns
+function spawnsOf(kind, id) {
     const acc = {};
-    let used = 0;
-    for (const id of it[2] ?? []) if (used < MAX_SOURCES && npc(id)) { addSpawns(acc, npc(id)[7]); used++; }
-    for (const id of it[3] ?? []) if (used < MAX_SOURCES && object(id)) { addSpawns(acc, object(id)[4]); used++; }
+    if (kind === "monster" && npc(id)) addSpawns(acc, npc(id)[7]);
+    else if (kind === "object" && object(id)) addSpawns(acc, object(id)[4]);
+    else if (kind === "item" && item(id)) Object.assign(acc, itemSources(item(id)).spawns);
     return acc;
 }
 
@@ -389,31 +417,50 @@ function placeOf(list) {
     const itemId = group(list, 3)[0];
     if (itemId && item(itemId)) {
         const it = item(itemId);
-        const loc = stepFrom(it[1], itemSpawns(it), "npc");
+        const loc = stepFrom(it[1], itemSources(it).spawns, "npc");
         if (loc) return { name: it[1], loc };
     }
     return null;
 }
 
-// one step per objective: kill, world object, collect an item (from its droppers), kill credit, event
+// One step per objective: kill, world object, collect an item (see itemSources), kill credit, event. A quest none
+// of whose objectives can be placed takes the extra objectives Questie adds by hand ("Fish for Gaffer Jacks"):
+// their own spots, or those of the creatures and objects they name. Only then, so as not to add steps the game's
+// objectives would be matched against by their order. Two objectives that come out as the same step (two campfire
+// objects of the same name) are one.
 function stepsOf(q) {
     const steps = [];
-    const add = (s) => { if (s && steps.length < MAX_STEPS) steps.push(s); };
+    const add = (s) => { if (s && steps.length < MAX_STEPS && !steps.includes(s)) steps.push(s); };
+    const home = new Set([group(q[2], 1)[0], group(q[3], 1)[0]].map((id) => npc(id)).filter((n) => n && n[7]).map(npcHome));
+    const at = (name, acc, key = "name", mobs = null, sold = false) => stepFrom(name, acc, key, mobs, home, sold);
     const obj = q[10];
-    for (const o of group(obj, 1)) { const n = npc(o[0]); if (n) { const acc = {}; addSpawns(acc, n[7]); add(stepFrom(o[1] || n[1], acc)); } }
-    for (const o of group(obj, 2)) { const ob = object(o[0]); if (ob) { const acc = {}; addSpawns(acc, ob[4]); add(stepFrom(o[1] || ob[1], acc)); } }
+    for (const o of group(obj, 1)) { const n = npc(o[0]); if (n) { const acc = {}; addSpawns(acc, n[7]); add(at(o[1] || n[1], acc)); } }
+    for (const o of group(obj, 2)) { const ob = object(o[0]); if (ob) { const acc = {}; addSpawns(acc, ob[4]); add(at(o[1] || ob[1], acc)); } }
     for (const o of group(obj, 3)) {
         const it = item(o[0]);
         if (!it) continue;
-        add(stepFrom(it[1], itemSpawns(it), "name", itemDroppers(it)));
+        const { spawns, mobs, sold } = itemSources(it);
+        add(at(it[1], spawns, "name", mobs, sold));
     }
     for (const o of group(obj, 5)) { // kill credit: { {npcs}, base npc, text }
         const acc = {};
         for (const id of o[0] ?? []) if (npc(id)) addSpawns(acc, npc(id)[7]);
-        add(stepFrom(o[2] || npc(o[1])?.[1], acc));
+        add(at(o[2] || npc(o[1])?.[1], acc));
     }
     const trigger = q[9];
-    if (Array.isArray(trigger) && trigger[1]) add(stepFrom(trigger[0], keyed(trigger[1])));
+    if (Array.isArray(trigger) && trigger[1]) add(at(trigger[0], keyed(trigger[1])));
+    if (!steps.length) {
+        // { spawns by zone or nil, icon, text, objective index, { { "monster"|"object"|"item", id }, ... } }
+        for (const e of Array.isArray(q[29]) ? q[29] : Object.values(q[29] ?? {})) {
+            if (!e) continue;
+            let acc = keyed(e[0]);
+            if (!Object.keys(acc).length) {
+                acc = {};
+                for (const [kind, id] of e[4] ?? []) for (const [zone, list] of Object.entries(spawnsOf(kind, id))) (acc[zone] ??= []).push(...list);
+            }
+            add(at(e[2], acc));
+        }
+    }
     return steps;
 }
 
@@ -632,6 +679,29 @@ for (const e of SORT_ENTRIES) {
 if (bookSet.size) totalE += emitEntry(eout, "books", `ns.RegisterEntry({ id = "books", name = "Books", category = "misc" })`, bookSet);
 write("Extra.lua", eout);
 
+// Steps.lua: the quests that the files of the local tool (Forever's new quests) list without steps, with the ones
+// Questie has for them. They are patched in after loading, so those files stay as that tool writes them.
+let patched = 0;
+if (FLAVOR.stepsFor) {
+    const sout = ["local _, ns = ...", "",
+        `-- GENERATED by tools/questie_gen.mjs from Questie's ${FLAVOR.name} database: the objective spots of the quests that`,
+        `-- ${FLAVOR.stepsFor.join(" and ")} list without them. Do not edit by hand: use ${FLAVOR.overrides}.`, ""];
+    const ids = new Set();
+    for (const file of FLAVOR.stepsFor) {
+        if (!existsSync(join(GEN, file))) continue;
+        for (const m of readFileSync(join(GEN, file), "utf8").matchAll(/^\s*\{ id = (\d+),.*$/gm)) {
+            if (!/\bsteps = \{/.test(m[0])) ids.add(Number(m[1]));
+        }
+    }
+    for (const id of [...ids].sort((a, b) => a - b)) {
+        const steps = quests.has(id) ? stepsOf(quests.get(id)) : [];
+        if (!steps.length) continue;
+        sout.push(`ns.PatchQuest(${id}, { steps = { ${steps.join(", ")} } })`);
+        patched++;
+    }
+    write("Steps.lua", sout);
+}
+
 // entrances of the instances (parent zone + the portal's coordinates)
 const ent = ["local _, ns = ...", "", `-- GENERATED by tools/questie_gen.mjs (Questie's ${FLAVOR.name} dungeons.lua). Do not edit by hand.`, ""];
 for (const entry of Object.keys(INSTANCE_AREA).sort()) {
@@ -641,4 +711,5 @@ for (const entry of Object.keys(INSTANCE_AREA).sort()) {
 write("Entrances.lua", ent);
 
 console.log("instances:", instSummary.join("  "));
-console.log(`zones: ${zones.length} entries, ${totalZ} quests (${byNpc} placed by NPC); classes ${totalC}; professions ${totalP}; races ${totalR}; events/misc ${totalE}`);
+console.log(`zones: ${zones.length} entries, ${totalZ} quests (${byNpc} placed by NPC); classes ${totalC}; professions ${totalP}; races ${totalR}; events/misc ${totalE}`
+    + (FLAVOR.stepsFor ? `; steps for ${patched} quests of ${FLAVOR.stepsFor.join(", ")}` : ""));

@@ -14,6 +14,7 @@
     <Script file="Data\Forever\Generated\Extra.lua"/>
     <Script file="Data\Forever\Generated\Forever.lua"/>
     <Script file="Data\Forever\Generated\ForeverNew.lua"/>
+    <Script file="Data\Forever\Generated\Steps.lua"/>
     <Script file="Data\Forever\Generated\Rewards.lua"/>
     <Script file="Data\Forever\Generated\Entrances.lua"/>
     <Script file="Data\Classic\Overrides.lua"/>

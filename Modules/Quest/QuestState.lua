@@ -116,6 +116,26 @@ function ns.IsQuestDone(id)
     return ns.Consolidated ~= nil and ns.Consolidated() and ns.DoneByAlt(id) ~= nil
 end
 
+-- Ignored quests (the right-click menu's "Ignore"): ones the player has put aside for good, like a profession's
+-- quests they will never do. They leave the progress counts (an entry's and the header's) and what counts as work
+-- left, so the bars can be filled without them; a quest done anyway counts as done again. Still shown, faded
+-- (TreeView.lua), unless the "Hide ignored" filter is on. Kept as the settings are (ns.char).
+function ns.IsQuestIgnored(id)
+    local ignored = ns.char and ns.char.ignoredQuests
+    return ignored ~= nil and ignored[id] == true
+end
+
+function ns.SetQuestIgnored(id, on)
+    ns.char.ignoredQuests = ns.char.ignoredQuests or {}
+    ns.char.ignoredQuests[id] = on and true or nil
+    if not next(ns.char.ignoredQuests) then ns.char.ignoredQuests = nil end
+end
+
+-- Ignored and not done: left out of the counts.
+function ns.QuestSetAside(id)
+    return ns.IsQuestIgnored(id) and not ns.IsQuestDone(id)
+end
+
 local function takenOrDone(id)
     return C_QuestLog.IsQuestFlaggedCompleted(id) or C_QuestLog.IsOnQuest(id)
 end

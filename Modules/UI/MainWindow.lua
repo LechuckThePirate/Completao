@@ -240,7 +240,7 @@ local function entriesOf(catId)
     local hideDone = ns.char and ns.char.hideDone
     for _, d in ipairs(ns.entryList) do
         if d.category == catId and (zoneFilter == "" or sortKey(d):find(zoneFilter, 1, true))
-            and (not HIDE_WHEN_EMPTY[catId] or select(2, ns.EntryProgress(d)) > 0)
+            and (not HIDE_WHEN_EMPTY[catId] or ns.EntryHasQuests(d))
             and not (hideDone and not (d.id == selectedId and not searchMode) and not ns.EntryHasWork(d)) then
             items[#items + 1] = d
         end
@@ -900,6 +900,11 @@ end
 -- The character's progress over everything (each quest once, however many entries it is in), for the header's bar.
 -- Worked out again at most once a second: every quest of the data is looked at.
 local progressCache, progressAt
+-- Ignoring a quest changes the counts at once: the next bar drawn works them out again.
+function ns.UI_ProgressChanged()
+    progressCache = nil
+end
+
 local function globalProgress()
     local now = GetTime()
     if progressCache and progressAt and now - progressAt < 1 then return progressCache[1], progressCache[2] end
@@ -908,7 +913,7 @@ local function globalProgress()
         for _, q in ipairs(d.quests) do
             if not seen[q.id] and not q.repeatable and ns.QuestVisible(q, d) then
                 local isDone = ns.IsQuestDone(q.id)
-                if isDone or not ns.QuestLostTo(q) then
+                if isDone or not (ns.QuestLostTo(q) or ns.IsQuestIgnored(q.id)) then
                     seen[q.id] = true
                     total = total + 1
                     if isDone then done = done + 1 end
@@ -1073,6 +1078,23 @@ local function createFrame()
     minimize:SetPoint("RIGHT", close, "LEFT", -4, 0)
     minimize:SetScript("OnClick", function() ns.UI_SetMinimized(not frame.minimized) end)
     frame.minimizeButton = minimize
+
+    -- A double click on the header bar minimizes or restores, as the button does. The bar takes no mouse of its own
+    -- (a drag on it moves the window), so the window's clicks are timed, and a drag is no click.
+    local DOUBLE_CLICK = 0.35
+    local lastClick, dragged = 0, false
+    frame:HookScript("OnMouseDown", function() dragged = false end)
+    frame:HookScript("OnDragStart", function() dragged = true end)
+    frame:HookScript("OnMouseUp", function(self, which)
+        if which ~= "LeftButton" or dragged or not bar:IsMouseOver() then return end
+        local now = GetTime()
+        if now - lastClick <= DOUBLE_CLICK then
+            lastClick = 0
+            ns.UI_SetMinimized(not self.minimized)
+        else
+            lastClick = now
+        end
+    end)
 
     -- Preferences: our own gear (Icons/Gear.png), slate, gold on hover
     local gear = CreateFrame("Button", nil, bar)
@@ -1733,21 +1755,23 @@ local function onQuestSelected(questID)
     if def and ns.entries[def.entryId] then ns.UI_OpenQuest(def.entryId, def.id) end
 end
 
+-- Only the player's clicks on a quest in the log count, not every change of its selection: the game changes it
+-- on its own (after a turn-in the log selects its first quest) and so do other addons, and following those
+-- made the window jump to another zone by itself.
 ns.UI_QuestSelected = onQuestSelected
 if QuestMapFrame_ShowQuestDetails then hooksecurefunc("QuestMapFrame_ShowQuestDetails", onQuestSelected) end
--- Whatever the log's UI is, clicking a quest ends up selecting it here (our own selections are flagged).
--- The game's own table: a hook on ns.QuestLog would only see the addon's calls.
-if _G.C_QuestLog and _G.C_QuestLog.SetSelectedQuest then
-    hooksecurefunc(_G.C_QuestLog, "SetSelectedQuest", function(questID)
-        if not ns.quietSelect and questID and questID > 0 then onQuestSelected(questID) end
-    end)
+
+-- The classic log's title buttons: the row clicked is the button's id plus the list's scroll offset. A click on a
+-- header (it folds the header) and a modified click (shift links the quest in chat) don't open anything.
+function ns.UI_QuestLogTitleClicked(button, mouseButton)
+    if mouseButton and mouseButton ~= "LeftButton" then return end
+    if IsModifiedClick and IsModifiedClick() then return end
+    local offset = QuestLogListScrollFrame and FauxScrollFrame_GetOffset and FauxScrollFrame_GetOffset(QuestLogListScrollFrame) or 0
+    local index = button and button.GetID and button:GetID() + offset
+    local info = index and index > 0 and C_QuestLog.GetInfo(index)
+    if info and not info.isHeader then onQuestSelected(info.questID) end
 end
-if QuestLog_SetSelection then
-    hooksecurefunc("QuestLog_SetSelection", function(index)
-        local info = index and index > 0 and C_QuestLog.GetInfo(index)
-        if info and not info.isHeader then onQuestSelected(info.questID) end
-    end)
-end
+if QuestLogTitleButton_OnClick then hooksecurefunc("QuestLogTitleButton_OnClick", ns.UI_QuestLogTitleClicked) end
 
 ns.UI_QuestLogChanged = onQuestLogToggled
 if ToggleQuestLog then hooksecurefunc("ToggleQuestLog", onQuestLogToggled) end

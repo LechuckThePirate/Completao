@@ -45,7 +45,7 @@ describe("Preferences", function()
         -- click-through in combat, click-through while moving, autofocus tracked quests, live focus, follow
         -- Blizzard's tracker, focusing here also sets Blizzard's tracker, hide categories with nothing to do, hide
         -- Blizzard's tracker, Tab targets quest creatures first, focus window on parchment, quest helpers
-        assert.are.equal(17, #checks) -- (the last, same filters in every view, after those below)
+        assert.are.equal(23, #checks) -- (then same filters in every view, hide the focus window in combat, Questie opens here, the four helpers)
         assert.is_true(checks[16]:GetChecked()) -- the quest helpers are on by default
         checks[16]:SetChecked(false); checks[16]:Click()
         assert.is_true(ns.char.helpersOff)
@@ -108,6 +108,39 @@ describe("Preferences", function()
         assert.is_false(ns.Minimap_IsShown())
     end)
 
+    it("hide the focus window in combat and Questie's tracker opening quests here: both off by default", function()
+        local checks = allChecks()
+        assert.is_false(checks[18]:GetChecked())
+        checks[18]:SetChecked(true); checks[18]:Click()
+        assert.is_true(ns.char.focusHideInCombat)
+        checks[18]:SetChecked(false); checks[18]:Click()
+        assert.is_nil(ns.char.focusHideInCombat)
+        assert.is_false(checks[19]:GetChecked())
+        checks[19]:SetChecked(true); checks[19]:Click()
+        assert.is_true(ns.char.questieOpensHere)
+        checks[19]:SetChecked(false); checks[19]:Click()
+        assert.is_nil(ns.char.questieOpensHere)
+        -- the four helpers under "Quest helpers", each on its own and on by default
+        for i, name in ipairs({ "focusWindow", "tomtom", "gameWaypoint", "mapPin" }) do
+            local check = checks[19 + i]
+            assert.is_true(check:GetChecked(), name)
+            check:SetChecked(false); check:Click()
+            assert.is_false(ns.HelperOn(name), name)
+            check:SetChecked(true); check:Click()
+            assert.is_true(ns.HelperOn(name), name)
+        end
+        assert.is_nil(ns.char.helpersDisabled)
+    end)
+
+    it("the helpers sit in two columns under \"Quest helpers\", their texts clear of each other", function()
+        local checks = allChecks()
+        local master, first, second = checks[16]._points[1], checks[20]._points[1], checks[21]._points[1]
+        assert.is_true(first[2] > master[2]) -- indented
+        assert.are.equal(first[3], second[3]) -- same row
+        local label = WowMock.Find(function(f) return f._kind == "FontString" and f._text == "Focus window" end)
+        assert.is_true(first[2] + 28 + label._w <= second[2])
+    end)
+
     it("the checkboxes' texts stay inside the window, wrapping if they are long", function()
         local labels = WowMock.FindAll(function(f)
             return f._kind == "FontString" and f._parent and f._parent._parent == prefs and f._set.SetWordWrap and f._w ~= nil
@@ -139,12 +172,12 @@ describe("Preferences", function()
             for i, b in ipairs(boxes) do
                 for j = i + 1, #boxes do
                     local c = boxes[j]
-                    local apart = b.top + b.h <= c.top or c.top + c.h <= b.top
+                    local apart = b.top + b.h <= c.top or c.top + c.h <= b.top or b.x + b.w <= c.x or c.x + c.w <= b.x
                     assert.is_true(apart, "overlap at " .. b.x .. "," .. b.top .. " and " .. c.x .. "," .. c.top)
                 end
             end
         end
-        assert.are.equal(20, total) -- 17 checkboxes and 3 sliders
+        assert.are.equal(26, total) -- 23 checkboxes and 3 sliders
     end)
 
     it("the opacity while moving comes from the slider", function()

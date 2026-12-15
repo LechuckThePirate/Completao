@@ -20,7 +20,7 @@ describe("Filters (one set for every view)", function()
     it("every view's menu has the same options, in the same words, over the same store", function()
         local keys = {}
         for _, opt in ipairs(ns.FILTER_OPTIONS) do keys[#keys + 1] = opt.key end
-        assert.are.same({ "hideLow", "hideHigh", "hideDone", "hideRepeatable", "otherFaction", "chainsOnly", "itemsOnly" }, keys)
+        assert.are.same({ "hideLow", "hideHigh", "hideDone", "hideRepeatable", "hideIgnored", "otherFaction", "chainsOnly", "itemsOnly" }, keys)
         for _, key in ipairs(keys) do
             assert.is_not_nil(toolbarMenu().checks[key], key)
             assert.is_not_nil(searchMenu().checks[key], key)
@@ -116,6 +116,19 @@ describe("Filters (one set for every view)", function()
             ns.char.filters.hideDone = true
             assert.is_false(pass(q))
             WowMock.onQuest[q.id] = true
+            assert.is_true(pass(q))
+        end)
+
+        it("ignored ones go with Hide ignored, unless they are in the log or done after all", function()
+            local q = loose()
+            ns.SetQuestIgnored(q.id, true)
+            assert.is_true(pass(q)) -- shown, faded, while the filter is off
+            ns.char.filters.hideIgnored = true
+            assert.is_false(pass(q))
+            WowMock.onQuest[q.id] = true
+            assert.is_true(pass(q))
+            WowMock.onQuest[q.id] = nil
+            WowMock.done[q.id] = true
             assert.is_true(pass(q))
         end)
 

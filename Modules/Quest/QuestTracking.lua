@@ -130,3 +130,23 @@ end
 function ns.SavedQuestIds()
     return ns.char and ns.char.savedQuests or {}
 end
+
+-- "Questie's tracker opens quests here" (Preferences, off unless ticked): the click on a quest in Questie's tracker
+-- (and its menu's "Show in Quest Log") ends in TrackerUtils:ShowQuestLog, so that method is wrapped; a quest the
+-- addon knows opens in the main window, any other goes on to Questie's own code. Questie's callers look the method
+-- up on the module each time, so replacing it on the table is enough. Wrapped once (on entering the world, when
+-- Questie is surely loaded) and the option is read on every click; if Questie renames the method nothing happens.
+local questieWrapped = false
+function ns.HookQuestieTracker()
+    if questieWrapped or type(_G.QuestieLoader) ~= "table" then return false end
+    local ok, utils = pcall(_G.QuestieLoader.ImportModule, _G.QuestieLoader, "TrackerUtils")
+    if not (ok and type(utils) == "table" and type(utils.ShowQuestLog) == "function") then return false end
+    local original = utils.ShowQuestLog
+    utils.ShowQuestLog = function(self, quest, ...)
+        local id = type(quest) == "table" and quest.Id
+        if id and ns.char and ns.char.questieOpensHere and ns.UI_ShowQuest and ns.UI_ShowQuest(id) then return end
+        return original(self, quest, ...)
+    end
+    questieWrapped = true
+    return true
+end

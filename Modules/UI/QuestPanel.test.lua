@@ -423,4 +423,17 @@ describe("QuestPanel", function()
         assert.is_truthy(text:find("Description", 1, true))
         assert.are.equal(#text - #"Long story" + 1, text:find("Long story", 1, true))
     end)
+
+    it("with Navegao!!, the waypoint plate navigates there", function()
+        local went = {}
+        ns.GoTo = function(_, title) went[#went + 1] = title end
+        _G.NavegaoAPI = { NavigateTo = function() return true end }
+        ns.Detail_Show(ns.FindQuestDef(166))
+        local plate = WowMock.Find(function(f) return type(f.tip) == "string" and f.tip:find("^Navigate: ") and f._scripts.OnClick end)
+        _G.NavegaoAPI = nil
+        assert.is_not_nil(plate)
+        assert.are.equal("Navigate", plate._text)
+        plate:Click()
+        assert.are.equal(1, #went)
+    end)
 end)

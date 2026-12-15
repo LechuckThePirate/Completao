@@ -49,13 +49,22 @@ function ns.QuestMenu(anchor, q)
         ns.ToggleSavedQuest(q.id)
         refresh()
     end)
+    local ignored = ns.IsQuestIgnored(q.id)
+    add(ignored and L["Stop ignoring"] or L["Ignore"], function()
+        ns.SetQuestIgnored(q.id, not ignored)
+        if ns.UI_ProgressChanged then ns.UI_ProgressChanged() end
+        refresh()
+    end, { disabled = not ignored and ns.IsQuestDone(q.id) })
     local tracked = onQuest and ns.IsQuestTracked(q.id)
     add(tracked and L["Untrack"] or L["Track"], function()
         if tracked then ns.UntrackQuest(q.id) else ns.TrackQuest(q.id) end
         refresh()
     end, { disabled = not onQuest })
-    add(L["Set waypoint"], function() ns.SetWaypoint(loc, step.label) end,
-        { disabled = not (loc and ns.CanWaypoint(loc)) })
+    -- with Navegao!!: a route there, or one more stop on the route (Waypoints.lua)
+    local canGo = loc ~= nil and ns.CanWaypoint(loc)
+    add(L["Navigate"], function() ns.Navigate(loc, step.label) end, { disabled = not (canGo and ns.HasNavegao()) })
+    add(L["Add to route"], function() ns.Navigate(loc, step.label, true) end, { disabled = not (canGo and ns.HasNavegao()) })
+    add(L["Set waypoint"], function() ns.SetWaypoint(loc, step.label) end, { disabled = not canGo })
     add(isEntrance and L["Show entrance"] or L["Show on map"], function() ns.ShowStepOnMap(q, step) end,
         { disabled = not (loc and ns.CanShowMap(loc)) })
     add(L["View chain"], function() ns.UI_OpenQuest(q.entryId, q.id) end,

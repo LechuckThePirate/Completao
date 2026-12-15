@@ -437,7 +437,11 @@ local function render()
     local step = selectedStep()
     local loc, isEntrance = nil, false
     if step then loc, isEntrance = stepTarget(q, step) end
-    detail.btnWay.tip = step and L["Waypoint: %s"]:format(step.label) or L["Waypoint: start"]
+    -- with Navegao!! installed, the plate plans a route there (Waypoints.lua, ns.GoTo)
+    local navigate = ns.HasNavegao()
+    detail.btnWay:SetText(navigate and L["Navigate"] or L["Waypoint"])
+    detail.btnWay.tip = step and (navigate and L["Navigate: %s"] or L["Waypoint: %s"]):format(step.label)
+        or (navigate and L["Navigate: start"] or L["Waypoint: start"])
     detail.btnWay:SetEnabled(loc ~= nil and ns.CanWaypoint(loc))
     detail.btnWayMenu:SetEnabled(detail.steps and #detail.steps > 0)
     detail.btnMap:SetEnabled(loc ~= nil and ns.CanShowMap(loc))
@@ -620,7 +624,7 @@ function ns.Detail_Create(parent, tree, leftOffset, companionPanel)
         local step = selectedStep()
         if not step then return end
         local loc = stepTarget(current, step)
-        if loc then ns.SetWaypoint(loc, step.label) end
+        if loc then ns.GoTo(loc, step.label) end
     end)
     detail.btnWayMenu = T.CreatePlateButton(detail.wayGroup, nil, 26, BTN_H, "wood")
     detail.btnWayMenu.stepsMenu = true
@@ -644,7 +648,7 @@ function ns.Detail_Create(parent, tree, leftOffset, companionPanel)
             picked = { id = current.id, index = i }
             local step = detail.steps[i]
             local loc = stepTarget(current, step)
-            if loc then ns.SetWaypoint(loc, step.label) end
+            if loc then ns.GoTo(loc, step.label) end
             render()
         end, 300)
     end)

@@ -51,6 +51,8 @@ ns.FILTER_OPTIONS = {
         tip = L["Hides the quests you have completed, also inside unfinished chains."] },
     { key = "hideRepeatable", label = L["Hide repeatable done"],
         tip = L["Hides the repeatable quests you have already turned in once; the ones you have never done still show."] },
+    { key = "hideIgnored", label = L["Hide ignored"],
+        tip = L["Hides the quests you have chosen to ignore (right-click a quest). They never count in the progress bars."] },
     { key = "otherFaction", label = L["Show other faction"],
         tip = L["Shows the quests and zones of the opposite faction, hidden by default."] },
     { key = "chainsOnly", label = L["Chains only"],
@@ -222,6 +224,7 @@ function ns.QuestFilter(d, opts)
         if f.hideDone and ns.IsQuestDone(q.id) and not onQuest then return false end
         -- repeatable: the game never marks them done, so this is how they are put aside (the one in the log stays)
         if f.hideRepeatable and q.repeatable and not onQuest and ns.RepeatableDone(q.id) then return false end
+        if f.hideIgnored and not onQuest and ns.QuestSetAside(q.id) then return false end
         local c = chains and chains[q.id]
         if c and c.size > 1 then
             if not c.started then

@@ -216,7 +216,13 @@ function ns.ShowOnMap(loc, title)
     -- the map opens under our window when this covers the screen (the tree on the whole screen, a maximized quest page):
     -- put it back to its normal size so the map is seen
     if ns.UI_RestoreForMap then ns.UI_RestoreForMap() end
-    if hasCoords(loc) then ns.SetWaypoint(loc, title) else ns.ClearMapPin() end
+    if hasCoords(loc) then
+        ns.SetWaypoint(loc, title)
+        -- asked for by hand: the spot is marked on the map even with the map marker switched off
+        ns.SetMapPin(ns.ResolveMap(loc), loc.x, loc.y)
+    else
+        ns.ClearMapPin()
+    end
     local opened = false
     if OpenWorldMap then
         opened = pcall(OpenWorldMap, map)
@@ -256,6 +262,32 @@ local focusEvents = CreateFrame("Frame")
 pcall(focusEvents.RegisterEvent, focusEvents, "USER_WAYPOINT_UPDATED")
 focusEvents:SetScript("OnEvent", checkFocus)
 
+-- Navegao!! (a separate addon, optional): with it, what the player sends somewhere by hand (the details' Navigate,
+-- an objective clicked in the focus window, the quest menu) becomes a route there, flights, boats and hearthstone
+-- included, instead of a straight-line waypoint; the quest menu can also add the spot to the route as one more stop.
+-- The waypoints the focus window moves on its own as objectives are done stay as they are, so they never undo a route
+-- the player planned. Read when used, so the order the two addons load in doesn't matter.
+function ns.HasNavegao()
+    return type(NavegaoAPI) == "table" and type(NavegaoAPI.NavigateTo) == "function"
+end
+
+-- A route to the spot (or, with `asStop`, one more stop on the route). false without Navegao or a place for it.
+function ns.Navigate(loc, title, asStop)
+    local map = ns.ResolveMap(loc)
+    if not (map and ns.HasNavegao()) then return false end
+    local call = asStop and NavegaoAPI.AddStop or NavegaoAPI.NavigateTo
+    local ok, done = pcall(call, map, loc.x / 100, loc.y / 100, title)
+    if not (ok and done) then return false end
+    ns.Print((asStop and ns.L["Added to the route: %s"] or ns.L["On the way to %s"]):format(title or ""))
+    return true
+end
+
+-- Sends the player to a spot they chose: a route with Navegao, the usual waypoint without it.
+function ns.GoTo(loc, title, tag)
+    if ns.HasNavegao() and ns.Navigate(loc, title) then return true end
+    return ns.SetWaypoint(loc, title, tag)
+end
+
 -- `quiet`: no chat message (the focus window moves the waypoint on its own as objectives are done).
 function ns.SetWaypoint(loc, title, tag, quiet)
     local map = ns.ResolveMap(loc)
@@ -264,20 +296,27 @@ function ns.SetWaypoint(loc, title, tag, quiet)
         return false
     end
     local x, y = loc.x / 100, loc.y / 100
-    ns.SetMapPin(map, loc.x, loc.y)
+    -- each kind of marker can be switched off on its own (ns.HelperOn): TomTom's arrow, or the game's waypoint when
+    -- TomTom isn't used, and our pin on the world map
+    local helperOn = ns.HelperOn or function() return true end
+    local pin = helperOn("mapPin")
+    local useTomTom = TomTom and TomTom.AddWaypoint and helperOn("tomtom")
+    local useGame = not useTomTom and C_Map.SetUserWaypoint and UiMapPoint and helperOn("gameWaypoint")
+    if pin then ns.SetMapPin(map, loc.x, loc.y) else ns.ClearMapPin() end
     -- TomTom keeps every waypoint it is given: the one we set before goes away, so they don't pile up
     if focus and focus.uid and TomTom and TomTom.RemoveWaypoint then pcall(TomTom.RemoveWaypoint, TomTom, focus.uid) end
     -- set before the game's call: it fires the event that checks it
-    focus = { tag = tag, map = map, x = x, y = y, blizzard = not (TomTom and TomTom.AddWaypoint) }
-    if TomTom and TomTom.AddWaypoint then
+    focus = { tag = tag, map = map, x = x, y = y, blizzard = useGame and true or false }
+    if useTomTom then
         focus.uid = TomTom:AddWaypoint(map, x, y, { title = title, persistent = false, minimap = true, world = true, crazy = true })
-    elseif C_Map.SetUserWaypoint and UiMapPoint then
+    elseif useGame then
         C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(map, x, y))
         if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
             C_SuperTrack.SetSuperTrackedUserWaypoint(true)
         end
-    else
+    elseif not pin then
         focus = nil
+        if not quiet then ns.Print(ns.L["Waypoints are off: turn on TomTom's arrow, the game's waypoint or the map marker in the preferences."]) end
         return false
     end
     if not quiet then ns.Print(ns.L["Waypoint set: %s"]:format(title)) end

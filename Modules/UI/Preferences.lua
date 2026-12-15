@@ -6,8 +6,8 @@ local T = ns.Theme
 -- Basic settings, in ns.char: per character or shared by the account, as "Profile / Data" says.
 -- Four tabs: General, Interface & Opacity, Tracker & Waypoints and Profile / Data; the maintenance buttons (reset the
 -- window, the zoom, the filters; what's new) are grouped at the foot, under every tab.
-local WIDTH, HEIGHT = 600, 452
-local PANEL_TOP, PANEL_H = 82, 268 -- where the tabs' pages start, and how tall they are
+local WIDTH, HEIGHT = 600, 556
+local PANEL_TOP, PANEL_H = 82, 372 -- where the tabs' pages start, and how tall they are (the Tracker page's 12 rows)
 local X = 20                       -- the pages' left margin
 local CONTENT_W = WIDTH - 2 * X
 local LABEL_W = CONTENT_W - 28 - 8 -- a checkbox's text: from after the box to the page's right edge
@@ -55,14 +55,15 @@ local function makeSlider(parent, y, getValue, setValue, labelFor)
     return slider
 end
 
-local function makeCheck(parent, y, text, getValue, setValue)
+-- `x` and `labelW` (optional): a box further right with a narrower text, for the columns under a heading checkbox.
+local function makeCheck(parent, y, text, getValue, setValue, x, labelW)
     local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
     check:SetSize(24, 24)
-    check:SetPoint("TOPLEFT", X, y)
+    check:SetPoint("TOPLEFT", x or X, y)
     local label = T.Text(parent, "body", "text", "ARTWORK")
     label:SetPoint("LEFT", check, "RIGHT", 4, 0)
     -- a long text (or a longer translation) wraps to a second line instead of running out of the window
-    label:SetWidth(LABEL_W)
+    label:SetWidth(labelW or LABEL_W)
     label:SetJustifyH("LEFT")
     label:SetWordWrap(true)
     label:SetText(text)
@@ -197,24 +198,24 @@ local function create()
         function() return ns.char.clickThroughMoving end,
         function(value) ns.char.clickThroughMoving = value or nil end)
 
-    widgets[#widgets + 1] = makeCheck(tracker, -34 - TRACKER_STEP, L["Autofocus tracked quests"],
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 3 * TRACKER_STEP, L["Autofocus tracked quests"],
         function() return ns.char.focusAuto end,
         function(value) ns.Focus_SetAuto(value) end)
 
     -- off unless ticked: the focus follows the player, switching quests by distance as they go
-    widgets[#widgets + 1] = makeCheck(tracker, -34 - 2 * TRACKER_STEP, L["Live focus: switch to the nearest quest as you go"],
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 4 * TRACKER_STEP, L["Live focus: switch to the nearest quest as you go"],
         function() return ns.char.focusLive end,
         function(value) ns.Focus_SetLive(value) end)
 
     -- on unless switched off: saved as false, since nil means "never chosen"
-    widgets[#widgets + 1] = makeCheck(tracker, -34 - 3 * TRACKER_STEP, L["Follow Blizzard's quest tracker"],
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 5 * TRACKER_STEP, L["Follow Blizzard's quest tracker"],
         function() return ns.char.followBlizzardFocus ~= false end,
         function(value)
             ns.char.followBlizzardFocus = value
             if value then ns.Focus_FollowBlizzard() end
         end)
 
-    widgets[#widgets + 1] = makeCheck(tracker, -34 - 4 * TRACKER_STEP, L["Focusing here also sets Blizzard's quest tracker"],
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 6 * TRACKER_STEP, L["Focusing here also sets Blizzard's quest tracker"],
         function() return ns.char.setBlizzardFocus ~= false end,
         function(value) ns.char.setBlizzardFocus = value end)
 
@@ -226,7 +227,7 @@ local function create()
         end)
 
     -- off unless ticked: the game's own tracker stays as it is by default
-    widgets[#widgets + 1] = makeCheck(tracker, -34 - 5 * TRACKER_STEP, L["Hide Blizzard's objective tracker"],
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 7 * TRACKER_STEP, L["Hide Blizzard's objective tracker"],
         function() return ns.char.hideBlizzardTracker end,
         function(value)
             ns.char.hideBlizzardTracker = value or nil
@@ -234,7 +235,7 @@ local function create()
         end)
 
     -- off unless ticked: Tab is the player's own key by default
-    widgets[#widgets + 1] = makeCheck(tracker, -34 - 6 * TRACKER_STEP, L["Tab targets quest creatures and turn-in NPCs first"],
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 8 * TRACKER_STEP, L["Tab targets quest creatures and turn-in NPCs first"],
         function() return ns.char.tabTarget end,
         function(value)
             ns.char.tabTarget = value or nil
@@ -242,7 +243,7 @@ local function create()
         end)
 
     -- off unless ticked: the focus window stays on obsidian, like the main window
-    widgets[#widgets + 1] = makeCheck(tracker, -34 - 7 * TRACKER_STEP, L["Focus window on parchment"],
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 9 * TRACKER_STEP, L["Focus window on parchment"],
         function() return ns.char.focusParchment end,
         function(value) ns.Focus_SetParchment(value) end)
 
@@ -290,6 +291,34 @@ local function create()
             ns.char.sharedFilters = value or nil
             ns.UI_FiltersChanged()
         end)
+
+    -- off unless ticked: in combat the focus window is click-through, and stays up
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 10 * TRACKER_STEP, L["Hide the focus window in combat"],
+        function() return ns.char.focusHideInCombat end,
+        function(value) ns.Focus_SetHideInCombat(value) end)
+
+    -- off unless ticked: Questie's tracker opens the game's quest log, as Questie does on its own
+    widgets[#widgets + 1] = makeCheck(tracker, -34 - 11 * TRACKER_STEP, L["Clicking a quest in Questie's tracker opens it here"],
+        function() return ns.char.questieOpensHere end,
+        function(value) ns.char.questieOpensHere = value or nil end)
+
+    -- under "Quest helpers", each one on its own (all on by default), in two columns: the focus window and TomTom's
+    -- arrow, then the game's waypoint and our marker on the world map
+    do
+        local HELPER_LABELS = {
+            focusWindow = L["Focus window"], tomtom = L["TomTom's arrow"],
+            gameWaypoint = L["The game's waypoint"], mapPin = L["Marker on the world map"],
+        }
+        local indent = X + 28
+        local colW = (CONTENT_W - 28) / 2
+        for i, name in ipairs(ns.HELPERS) do
+            local row, col = math.floor((i - 1) / 2), (i - 1) % 2
+            widgets[#widgets + 1] = makeCheck(tracker, -34 - (row + 1) * TRACKER_STEP, HELPER_LABELS[name],
+                function() return ns.HelperOn(name) end,
+                function(value) ns.Focus_SetHelper(name, value) end,
+                indent + col * colW, colW - 36)
+        end
+    end
 
     -- the maintenance buttons, at the foot under every tab
     local footer = prefs:CreateTexture(nil, "ARTWORK")

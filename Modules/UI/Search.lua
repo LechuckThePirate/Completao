@@ -9,6 +9,7 @@ local T = ns.Theme
 -- default), only quests with item rewards, and the reward's item type (the game's class and subclass,
 -- e.g. Weapon > Wand). Clicking a result opens its tree with the quest selected (MainWindow.lua).
 local ROW_H, ICON = 22, 18
+local IGNORED_ALPHA = 0.45 -- an ignored quest's row (QuestState.lua), as its node in the tree
 local GROUP_H, GROUP_GAP = 28, 8 -- a group's header row, and the space above it (but the first one)
 local LEVEL_W, XP_W, MONEY_W, DIST_W, MAX_ICONS, MIN_NAME_W = 44, 56, 84, 60, 6, 190
 local MAX_ROWS = 300
@@ -377,6 +378,12 @@ local function getRow(i)
     row.chain:Hide()
     row.money:SetJustifyH("RIGHT")
     row.money:SetWordWrap(false)
+    -- an ignored quest (QuestState.lua): its title struck through, the row faded
+    row.strike = row:CreateTexture(nil, "OVERLAY")
+    row.strike:SetHeight(1)
+    row.strike:SetColorTexture(0.75, 0.75, 0.75, 0.9)
+    row.strike:SetPoint("LEFT", row.name, "LEFT", 0, 0)
+    row.strike:Hide()
     row.icons = {}
     for k = 1, MAX_ICONS do
         local icon = CreateFrame("Button", nil, row)
@@ -784,6 +791,10 @@ local function fillRow(row, i, y, focusTag)
         row.name:SetWidth(cols.name)
     end
     row.name:SetTextColor(ns.QuestLevelColorRGB(q.level or q.minLevel))
+    local aside = ns.QuestSetAside(q.id)
+    row.strike:SetShown(aside)
+    if aside then row.strike:SetWidth(math.max(1, math.min(row.name:GetStringWidth(), row.name:GetWidth()))) end
+    row:SetAlpha(aside and IGNORED_ALPHA or 1)
     row.level:SetText(q.level or q.minLevel or "?")
     row.whereText = f.whereText
     row.where:SetText(row.whereText)

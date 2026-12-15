@@ -5,7 +5,7 @@ dofile("setupTests.lua")
 local FLAVORS = {
     { id = "forever", toc = "Completao.toc", overrides = { "Data/Classic/Overrides.lua", "Data/Forever/Overrides.lua" } },
     { id = "vanilla", toc = "Completao_Vanilla.toc", overrides = { "Data/Classic/Overrides.lua" } },
-    { id = "tbc", toc = "Completao_TBC.toc", overrides = { "Data/Classic/Overrides.lua" } },
+    { id = "tbc", toc = "Completao_TBC.toc", overrides = { "Data/Classic/Overrides.lua", "Data/TBC/Overrides.lua" } },
 }
 
 for _, flavor in ipairs(FLAVORS) do

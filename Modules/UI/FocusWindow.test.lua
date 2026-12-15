@@ -434,6 +434,19 @@ describe("FocusWindow", function()
         end)
     end)
 
+    it("with Navegao!!, clicking an objective plans a route there instead of a waypoint", function()
+        local calls = {}
+        _G.NavegaoAPI = { NavigateTo = function(_, _, _, title) calls[#calls + 1] = title return true end }
+        focus()
+        WowMock.userWaypoint = nil
+        local wolvesLine = lineWith("Wolves")
+        wolvesLine._scripts.OnClick(wolvesLine, "LeftButton")
+        _G.NavegaoAPI = nil
+        assert.are.equal(1, #calls)
+        assert.matches("Wolves", calls[1], 1, true)
+        assert.is_nil(WowMock.userWaypoint)
+    end)
+
     it("takes the mouse only out of combat", function()
         focus()
         assert.is_true(frame:IsMouseEnabled())
@@ -455,6 +468,49 @@ describe("FocusWindow", function()
         local bears = lineWith("Bears")
         assert.is_not_nil(bears)
         assert.is_false(bears:IsMouseEnabled())
+    end)
+
+    describe("hide in combat (off by default)", function()
+        it("off, the window stays up in combat", function()
+            focus()
+            FireEvent("PLAYER_REGEN_DISABLED")
+            assert.is_true(frame:IsShown())
+        end)
+
+        it("on, it hides as combat starts, stays hidden whatever redraws it, and comes back after", function()
+            focus()
+            ns.Focus_SetHideInCombat(true)
+            assert.is_true(frame:IsShown())
+            WowMock.inCombat = true
+            FireEvent("PLAYER_REGEN_DISABLED")
+            assert.is_false(frame:IsShown())
+            objectives(true, false)
+            FireEvent("QUEST_LOG_UPDATE")
+            ns.Focus_Refresh(true)
+            assert.is_false(frame:IsShown())
+            WowMock.inCombat = false
+            FireEvent("PLAYER_REGEN_ENABLED")
+            assert.is_true(frame:IsShown())
+            assert.are.equal(999001, ns.Focus_Quest())
+        end)
+
+        it("ticked or unticked during a fight, it applies at once", function()
+            focus()
+            WowMock.inCombat = true
+            FireEvent("PLAYER_REGEN_DISABLED")
+            ns.Focus_SetHideInCombat(true)
+            assert.is_false(frame:IsShown())
+            ns.Focus_SetHideInCombat(false)
+            assert.is_true(frame:IsShown())
+            assert.is_nil(ns.char.focusHideInCombat)
+        end)
+
+        it("a window first drawn in combat starts hidden", function()
+            ns.char.focusHideInCombat = true
+            WowMock.inCombat = true
+            assert.is_true(ns.Focus_Set(999001))
+            assert.is_false(CompletaoFocusFrame:IsShown())
+        end)
     end)
 
     it("a window made during combat is click-through from the start", function()
@@ -1691,6 +1747,27 @@ describe("FocusWindow", function()
             assert.is_nil(ns.char.helpersOff)
             assert.is_true(frame:IsShown())
             assert.near(0.6, WowMock.userWaypoint.x, 1e-9)
+        end)
+
+        it("the focus window off on its own: hidden, but the focus still moves the waypoint", function()
+            focus()
+            ns.Focus_SetHelper("focusWindow", false)
+            assert.is_true(ns.char.helpersDisabled.focusWindow)
+            assert.is_false(frame:IsShown())
+            assert.near(0.6, WowMock.userWaypoint.x, 1e-9)
+            assert.are.equal(999001, ns.Focus_Quest())
+            ns.Focus_SetHelper("focusWindow", true)
+            assert.is_nil(ns.char.helpersDisabled) -- nothing left off: no table kept
+            assert.is_true(frame:IsShown())
+        end)
+
+        it("the game's waypoint off on its own: taken away at once, the window stays", function()
+            focus()
+            ns.Focus_SetHelper("gameWaypoint", false)
+            assert.is_nil(WowMock.userWaypoint)
+            assert.is_true(frame:IsShown())
+            assert.is_false(ns.HelperOn("gameWaypoint"))
+            assert.is_true(ns.HelperOn("mapPin"))
         end)
 
         it("/completao helpers switches them off and on, saying so", function()

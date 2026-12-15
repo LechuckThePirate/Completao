@@ -1288,12 +1288,86 @@ describe("MainWindow", function()
             assert.are.equal("tree", ns.char.view)
         end)
 
+        describe("a click on a title of the classic log", function()
+            local function button(id) return { GetID = function() return id end } end
+            before_each(function()
+                ns.UI:Show()
+                ns.UI_SetSearchMode(true, "log")
+                WowMock.log = { { isHeader = true, title = "Zone" }, { title = "Quest", questID = ns.entries.vc.quests[1].id } }
+            end)
+            after_each(function()
+                WowMock.log = {}
+                _G.IsModifiedClick = nil
+            end)
+
+            it("opens the quest clicked in its tree", function()
+                ns.UI_QuestLogTitleClicked(button(2), "LeftButton")
+                assert.are.equal("tree", ns.char.view)
+            end)
+
+            it("a header, a right click or a shift click (a chat link) opens nothing", function()
+                ns.UI_QuestLogTitleClicked(button(1), "LeftButton")
+                ns.UI_QuestLogTitleClicked(button(2), "RightButton")
+                _G.IsModifiedClick = function() return true end
+                ns.UI_QuestLogTitleClicked(button(2), "LeftButton")
+                assert.are.equal("log", ns.char.view)
+            end)
+
+            it("the game or another addon changing the selection opens nothing", function()
+                _G.C_QuestLog.SetSelectedQuest(ns.entries.vc.quests[1].id)
+                if _G.QuestLog_SetSelection then _G.QuestLog_SetSelection(2) end
+                assert.are.equal("log", ns.char.view)
+            end)
+        end)
+
         it("selecting a quest does nothing when the option is off", function()
             ns.UI:Show()
             ns.UI_SetSearchMode(true, "log")
             ns.char.openWithQuestLog = nil
             ns.UI_QuestSelected(ns.entries.vc.quests[1].id)
             assert.are.equal("log", ns.char.view)
+        end)
+    end)
+
+    describe("double click on the header bar", function()
+        local function click()
+            WowMock.Fire(ns.UI, "OnMouseDown", "LeftButton")
+            WowMock.Fire(ns.UI, "OnMouseUp", "LeftButton")
+        end
+
+        before_each(function() ns.UI.headerBar._mouseOver = true end)
+
+        it("minimizes the window, and again restores it", function()
+            WowMock.time = 10
+            click()
+            assert.is_falsy(ns.UI.minimized)
+            WowMock.time = 10.2
+            click()
+            assert.is_true(ns.UI.minimized)
+            WowMock.time = 11
+            click()
+            WowMock.time = 11.1
+            click()
+            assert.is_false(ns.UI.minimized)
+        end)
+
+        it("two clicks far apart, a drag, or clicks below the bar are no double click", function()
+            WowMock.time = 10
+            click()
+            WowMock.time = 11
+            click()
+            assert.is_falsy(ns.UI.minimized)
+            WowMock.time = 11.1
+            WowMock.Fire(ns.UI, "OnMouseDown", "LeftButton")
+            WowMock.Fire(ns.UI, "OnDragStart", "LeftButton")
+            WowMock.Fire(ns.UI, "OnMouseUp", "LeftButton")
+            assert.is_falsy(ns.UI.minimized)
+            ns.UI.headerBar._mouseOver = false
+            WowMock.time = 12
+            click()
+            WowMock.time = 12.1
+            click()
+            assert.is_falsy(ns.UI.minimized)
         end)
     end)
 end)

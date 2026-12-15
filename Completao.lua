@@ -70,6 +70,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         -- the game shows its tracker again after a reload; the OnShow hook (BlizzardTracker.lua) covers a later show
         ns.Tracker_Apply()
         C_Timer.After(1, ns.Tracker_Apply)
+        ns.HookQuestieTracker()
         ns.RequestRefresh()
         if not shownWelcome then
             shownWelcome = true

@@ -12,21 +12,9 @@ local ISSUES_URL = "https://github.com/LechuckThePirate/Completao/issues"
 -- Mirrors the latest entry in CHANGELOG.md -- update this alongside it (and the version bump) on every
 -- release; shown as-is, scrollable, in the window below.
 local LATEST_CHANGELOG_TEXT = table.concat({
-    "- Fixed: on WoW Forever, about 750 quests had no rewards at all; their experience, money, items and " ..
-        "reputation now show (from World of Tools: Database and Questie's database).",
-    "- New: right-click a quest and choose \"Ignore\" to put it aside for good: it leaves the progress bars and " ..
-        "stays in the views, faded. \"Stop ignoring\" brings it back; a new filter, \"Hide ignored\", hides them.",
-    "- New: the quest helpers (focus window, TomTom's arrow, the game's waypoint, the world map marker) can be " ..
-        "switched off one by one (Preferences, Tracker & Waypoints).",
-    "- New: with Navegao!! installed, \"Waypoint\" becomes \"Navigate\" and plans a whole route (flights, boats, " ..
-        "zeppelins, hearthstone); the right-click menu adds \"Navigate\" and \"Add to route\".",
-    "- New: \"Hide the focus window in combat\" and \"Clicking a quest in Questie's tracker opens it here\" " ..
-        "(Preferences, Tracker & Waypoints; both off by default).",
-    "- New: about 120 more quests per client have a spot on the map for their objectives (items only sold at " ..
-        "a vendor, items that come out of another item, and around 50 of Forever's new quests).",
-    "- New: a double click on the main window's header bar minimizes or restores it.",
-    "- Fixed: with \"Sync with Blizzard Quest Log\" on, the main window could jump to another zone by itself.",
-    "- Fixed: the Darkmoon Faire never showed in the Events section.",
+    "- New: on WoW Forever, about 270 quests get spots on the map they lacked, from World of Tools: Database: " ..
+        "around 90 get their objectives (about 10 in Riverglades), and about 110 where they start and 170 where " ..
+        "they end, many in Ironforge and Orgrimmar. Only what was missing is filled in.",
 }, "\n")
 
 -- The other addons of the same author, shown with their links.

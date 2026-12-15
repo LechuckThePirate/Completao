@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.1
 
 - New: on WoW Forever, about 270 quests get spots on the map from World of Tools: Database that they lacked: around 90 get their objectives (about 10 in Riverglades), and about 110 where they start and 170 where they end, many in Ironforge and Orgrimmar. They only fill what is missing; the quests' own data stays as it is.
 

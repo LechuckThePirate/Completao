@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: with "Sync with Blizzard Quest Log" on, the main window could jump to another zone by itself. It followed every change of the quest log's selection, including the game's own (after a turn-in the log selects its first quest) and other addons'; now only your clicks on a quest in the log open it.
 - Fixed: the Darkmoon Faire never showed in the Events section. All its quests are repeatable, and the side panel left out every entry with nothing to count in its progress bar; it now shows any entry with quests you can see.
 - New: a double click on the main window's header bar minimizes or restores it, as the minimize button does.
 - New: with Navegao!! installed (a separate sat-nav addon), the quest details' "Waypoint" becomes "Navigate" and clicking an objective in the focus window plans a route there (flights, boats, zeppelins and hearthstone included) instead of a straight-line waypoint; the right-click menu adds "Navigate" and "Add to route". The waypoints the focus window moves on its own stay as they were.

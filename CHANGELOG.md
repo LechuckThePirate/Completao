@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: on WoW Forever, about 750 quests had no rewards at all (none in Riverglades): their experience, money, items and reputation now show, from World of Tools: Database and Questie's database. Fewer than 80 quests are left with none.
 - New: the quest helpers can be switched off one by one (Preferences, Tracker & Waypoints, under "Quest helpers"): the focus window, TomTom's arrow, the game's waypoint and the marker on the world map. With the focus window off, the focused quest still moves the waypoint; with TomTom's arrow off, the game's waypoint is used even with TomTom installed. "Quest helpers" still turns them all off at once.
 - Fixed: with "Sync with Blizzard Quest Log" on, the main window could jump to another zone by itself. It followed every change of the quest log's selection, including the game's own (after a turn-in the log selects its first quest) and other addons'; now only your clicks on a quest in the log open it.
 - Fixed: the Darkmoon Faire never showed in the Events section. All its quests are repeatable, and the side panel left out every entry with nothing to count in its progress bar; it now shows any entry with quests you can see.

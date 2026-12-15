@@ -238,7 +238,10 @@ is fetched with local helpers that are not part of this repository
   where it is most common and the densest spot in it.
 - `Data/Forever/Generated/Rewards.lua` (`ns.REWARDS`) -- the rewards of every quest in
   the other generated files, written by a local helper from public quest
-  databases. Only item ids and counts, money, experience and reputation are
+  databases. The quests those have no rewards for are filled from
+  [World of Tools: Database](https://www.curseforge.com/projects/1789969) (experience,
+  money and items), Questie's database (reputation) and cmangos' classic-db (items and
+  money it still lacks). Only item ids and counts, money, experience and reputation are
   stored: names, icons and tooltips come from the client.
 - `Data/Vanilla/Generated/Rewards.lua`, `Data/TBC/Generated/Rewards.lua` -- the same for
   Classic Era and TBC Anniversary, written by `tools/cmangos_rewards.mjs` from the open cmangos
@@ -300,6 +303,14 @@ FITNESS FOR A PARTICULAR PURPOSE.
 - **Public quest databases.** The names, text and locations of the quests
   Forever adds, and the rewards of Forever's quests, are compiled from public quest
   databases and are not covered by this license.
+- **World of Tools: Database.** Part of the rewards of Forever's quests
+  (`Data/Forever/Generated/Rewards.lua`: experience, money and items of the quests the
+  public quest databases have none for, Riverglades among them) derives from
+  [World of Tools: Database](https://www.curseforge.com/projects/1789969), Copyright (c)
+  2026 xIFreddy, GPLv3 or later. Its own sources include the TrinityCore, CMaNGOS and
+  VMaNGOS world databases (GPL), [Everloot](https://everloot.app) and the
+  [Warcraft Wiki](https://warcraft.wiki.gg) (both CC BY-SA 4.0), and the play of many
+  WoW Forever players; thanks to xIFreddy and to all of them.
 - **cmangos.** The item, money and experience rewards of Classic Era and TBC
   Anniversary (`Rewards.lua` in `Data/Vanilla/Generated/` and `Data/TBC/Generated/`)
   derive from the cmangos databases, [classic-db](https://github.com/cmangos/classic-db)

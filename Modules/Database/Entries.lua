@@ -286,3 +286,15 @@ function ns.EntryProgress(d)
     end
     return done, total
 end
+
+-- Whether an entry has any quest the character can see, repeatable ones included: an entry made only of
+-- repeatable quests (the Darkmoon Faire) has no progress to count but still has quests to show.
+function ns.EntryHasQuests(d)
+    for _, q in ipairs(d.quests) do
+        if ns.QuestVisible(q, d) and (q.repeatable or ns.IsQuestDone(q.id)
+            or not (ns.QuestLostTo(q) or ns.IsQuestIgnored(q.id))) then
+            return true
+        end
+    end
+    return false
+end

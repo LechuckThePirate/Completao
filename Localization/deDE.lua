@@ -200,6 +200,12 @@ ns.AddLocale({ "deDE" }, {
     ["Main window"] = "Hauptfenster",
     ["Tab targets quest creatures and turn-in NPCs first"] = "Tab anvisiert zuerst Quest-Kreaturen und Abgabe-NPCs",
     ["Focus window on parchment"] = "Fokusfenster auf Pergament",
+    ["Focus window"] = "Fokusfenster",
+    ["TomTom's arrow"] = "TomTom-Pfeil",
+    ["The game's waypoint"] = "Wegpunkt des Spiels",
+    ["Marker on the world map"] = "Markierung auf der Weltkarte",
+    ["Waypoints are off: turn on TomTom's arrow, the game's waypoint or the map marker in the preferences."] =
+        "Wegpunkte sind aus: Aktiviere in den Einstellungen den TomTom-Pfeil, den Wegpunkt des Spiels oder die Kartenmarkierung.",
     ["Hide the focus window in combat"] = "Fokusfenster im Kampf ausblenden",
     ["Clicking a quest in Questie's tracker opens it here"] = "Ein Klick auf eine Quest in Questies Tracker öffnet sie hier",
     ["Target quest creatures and turn-in NPCs"] = "Quest-Kreaturen und Abgabe-NPCs anvisieren",

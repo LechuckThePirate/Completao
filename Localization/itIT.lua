@@ -200,6 +200,12 @@ ns.AddLocale({ "itIT" }, {
     ["Main window"] = "Finestra principale",
     ["Tab targets quest creatures and turn-in NPCs first"] = "Tab bersaglia prima creature di quest e PNG di consegna",
     ["Focus window on parchment"] = "Finestra di focus su pergamena",
+    ["Focus window"] = "Finestra di focus",
+    ["TomTom's arrow"] = "Freccia di TomTom",
+    ["The game's waypoint"] = "Waypoint del gioco",
+    ["Marker on the world map"] = "Segnalino sulla mappa del mondo",
+    ["Waypoints are off: turn on TomTom's arrow, the game's waypoint or the map marker in the preferences."] =
+        "I waypoint sono disattivati: attiva la freccia di TomTom, il waypoint del gioco o il segnalino sulla mappa nelle preferenze.",
     ["Hide the focus window in combat"] = "Nascondi la finestra di focus in combattimento",
     ["Clicking a quest in Questie's tracker opens it here"] = "Cliccare una missione nel tracciatore di Questie la apre qui",
     ["Target quest creatures and turn-in NPCs"] = "Bersaglia creature di quest e PNG di consegna",

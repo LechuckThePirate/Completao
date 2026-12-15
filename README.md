@@ -243,6 +243,11 @@ is fetched with local helpers that are not part of this repository
   money and items), Questie's database (reputation) and cmangos' classic-db (items and
   money it still lacks). Only item ids and counts, money, experience and reputation are
   stored: names, icons and tooltips come from the client.
+- `Data/Forever/Generated/WorldOfTools.lua` (`ns.FillQuest`) -- what
+  [World of Tools: Database](https://www.curseforge.com/projects/1789969) knows and the files
+  above lack: the objective steps of quests that have none (creatures, objects, and the items
+  their droppers or vendors give) and where a quest starts or ends when only its NPC's name is
+  known. `ns.FillQuest` only fills what is missing, so the other sources always win.
 - `Data/Vanilla/Generated/Rewards.lua`, `Data/TBC/Generated/Rewards.lua` -- the same for
   Classic Era and TBC Anniversary, written by `tools/cmangos_rewards.mjs` from the open cmangos
   databases, [classic-db](https://github.com/cmangos/classic-db) and
@@ -305,7 +310,8 @@ FITNESS FOR A PARTICULAR PURPOSE.
   databases and are not covered by this license.
 - **World of Tools: Database.** Part of the rewards of Forever's quests
   (`Data/Forever/Generated/Rewards.lua`: experience, money and items of the quests the
-  public quest databases have none for, Riverglades among them) derives from
+  public quest databases have none for, Riverglades among them) and the map spots in
+  `Data/Forever/Generated/WorldOfTools.lua` derive from
   [World of Tools: Database](https://www.curseforge.com/projects/1789969), Copyright (c)
   2026 xIFreddy, GPLv3 or later. Its own sources include the TrinityCore, CMaNGOS and
   VMaNGOS world databases (GPL), [Everloot](https://everloot.app) and the

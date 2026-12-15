@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New: on WoW Forever, about 270 quests get spots on the map from World of Tools: Database that they lacked: around 90 get their objectives (about 10 in Riverglades), and about 110 where they start and 170 where they end, many in Ironforge and Orgrimmar. They only fill what is missing; the quests' own data stays as it is.
+
 ## 2.4.0
 
 - Fixed: on WoW Forever, about 750 quests had no rewards at all (none in Riverglades): their experience, money, items and reputation now show, from World of Tools: Database and Questie's database. Fewer than 80 quests are left with none.

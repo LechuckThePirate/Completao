@@ -114,6 +114,20 @@ function ns.PatchQuest(id, fields)
     end
 end
 
+-- Data from a second source (Data/Forever/Generated/WorldOfTools.lua): only what the quest lacks. `steps` only
+-- when it has none; `start` / `finish` only when it has no spot on the map (a bare NPC name, or nothing).
+-- The quest's own data wins whatever the load order, so a later refresh of the first source never loses to it.
+function ns.FillQuest(id, fields)
+    for _, q in ipairs(copies[id] or {}) do
+        for k, v in pairs(fields) do
+            local cur = q[k]
+            if cur == nil or ((k == "start" or k == "finish") and type(cur) == "table" and cur.x == nil) then
+                q[k] = v
+            end
+        end
+    end
+end
+
 function ns.FindQuestDef(id)
     local c = copies[id]
     return c and c[1]

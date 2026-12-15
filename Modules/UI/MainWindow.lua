@@ -240,7 +240,7 @@ local function entriesOf(catId)
     local hideDone = ns.char and ns.char.hideDone
     for _, d in ipairs(ns.entryList) do
         if d.category == catId and (zoneFilter == "" or sortKey(d):find(zoneFilter, 1, true))
-            and (not HIDE_WHEN_EMPTY[catId] or select(2, ns.EntryProgress(d)) > 0)
+            and (not HIDE_WHEN_EMPTY[catId] or ns.EntryHasQuests(d))
             and not (hideDone and not (d.id == selectedId and not searchMode) and not ns.EntryHasWork(d)) then
             items[#items + 1] = d
         end

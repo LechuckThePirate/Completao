@@ -16,4 +16,5 @@
     <Script file="Data\TBC\Generated\Rewards.lua"/>
     <Script file="Data\TBC\Generated\Entrances.lua"/>
     <Script file="Data\Classic\Overrides.lua"/>
+    <Script file="Data\TBC\Overrides.lua"/>
 </Ui>

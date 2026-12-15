@@ -107,6 +107,28 @@ describe("Entries", function()
         assert.is_true(ns.EntryHasWork(ns.entries.e))
     end)
 
+    it("FillQuest only fills what a quest lacks", function()
+        ns.RegisterEntry({ id = "z", name = "Zone", category = "zones" })
+        ns.AddQuests("z", {
+            { id = 1, name = "Bare", start = { npc = "Giver" } },
+            { id = 2, name = "Placed", start = { npc = "Giver", area = 12, x = 1, y = 2 },
+              steps = { { name = "Own", area = 12, x = 3, y = 4 } } },
+        })
+        local spot = { npc = "Giver", area = 12, x = 40, y = 50 }
+        local steps = { { name = "Other", area = 12, x = 5, y = 6 } }
+        ns.FillQuest(1, { start = spot, finish = spot, steps = steps })
+        ns.FillQuest(2, { start = spot, finish = spot, steps = steps })
+        ns.FillQuest(3, { steps = steps }) -- not in the addon: nothing happens
+        local bare, placed = ns.FindQuestDef(1), ns.FindQuestDef(2)
+        assert.are.equal(spot, bare.start)
+        assert.are.equal(spot, bare.finish)
+        assert.are.equal(steps, bare.steps)
+        assert.are.equal(1, placed.start.x)
+        assert.are.equal(spot, placed.finish)
+        assert.are.equal("Own", placed.steps[1].name)
+        assert.is_nil(ns.FindQuestDef(3))
+    end)
+
     it("an entry of repeatable quests only has quests to show, though no progress to count", function()
         ns.RegisterEntry({ id = "dmf", name = "Darkmoon Faire", category = "events" })
         ns.RegisterEntry({ id = "none", name = "Nothing for you", category = "events" })

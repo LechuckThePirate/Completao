@@ -198,16 +198,11 @@ ns.AddQuests("z10", {
 })
 
 ns.AddQuests("z11", {
-    { id = 98072, name = "Crocs of the Sky", level = 27, minLevel = 19, faction = "Alliance", steps = { { name = "Pristine Crimson Scale", area = 11, x = 63.8, y = 45.2 } }, objective = "Collect 10 Pristine Crimson Scales and bring them to James Halloran in Menethil Harbor.", desc = "You're quite the go-getter! I have just one more favor to ask, if you're up for something a bit more dangerous.\n\nThe crocolisk trade is steady money, but they're small fish compared to what whelp scales will bring. Folks will pay top dollar for a sack of those.\n\nCrocs of the sky, I call 'em! There's no way my apprentice could get them--but it seems right up your alley!\n\nYou'll find whelps far to the east, along the Green Belt. But be careful, there's nasty orcs in those hills!" },
     { id = 98208, name = "Bloom of the Heavens", level = 29, minLevel = 22, faction = "Alliance", objective = "Recover Nord'el for Sylessa Duskwhisper in Menethil Harbor.", desc = "I came to Menethil Harbor from Auberdine, from the great tree Teldrassil, to recover a bloom of great import to my people.\n\nMy people's ship the Flying Osprey crashed here many moons ago, joined with the Kul Tiran Third Fleet. Among its cargo was the flower known as Nord'el--Bloom of the Heavens in your tongue--bloomed under a full moon at the peak of Mount Hyjal, our former home.\n\nPlease help me retrieve it! The wreckage is just south of the city, but it is inhabited by fierce murloc raiders!" },
 })
 
 ns.AddQuests("z141", {
     { id = 97979, name = "The Goddess Provides", level = 1, minLevel = 1, faction = "Alliance", giver = "Shanda", start = { npc = "Shanda", area = 141, x = 59.2, y = 40.4 }, finish = { npc = "Shanda", area = 141, x = 59.2, y = 40.4 }, objective = "Cast Elune's Light and Shadowmeld.", desc = "You are born kaldorei--the children of the stars--and have inherited a birthright unlike any other in this world. Elune's grace may illuminate our strengths, helping our strikes hit true, or it may help conceal us just as the moon may eclipse the sun.\n\nOur Long Vigil after the defense of Mount Hyjal has ended, and we have joined an Alliance of others--which you will meet in due time. For now, you are nestled in the boughs of Teldrassil.\n\nDemonstrate Mother Moon's gifts, and bask in her blessings." },
-})
-
-ns.AddQuests("z1537", {
-    { id = 95818, name = "A Quick Craft", level = 60, minLevel = 1, requires = { 95817 }, objective = "Bring the requested materials to Rotgath Stonebeard near the Great Forge in Ironforge.", desc = "We can get ye sorted out and out of here in no time, provided you have the materials on hand! We are going to need 25 Mithril Bars and 15 Heavy Leather. Normally we need some other metals and the like too, but I've got some scrap that's been taking up space we can use for those extra bits.\n\nOh, as a personal favor, I am gonnae ask for 5 Goldthorn as well. My wife knows a great recipe for tea and I'd like to surprise her. Consider this your payment!" },
 })
 
 ns.AddQuests("z16593", {

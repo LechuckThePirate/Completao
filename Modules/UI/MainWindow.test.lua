@@ -1288,6 +1288,38 @@ describe("MainWindow", function()
             assert.are.equal("tree", ns.char.view)
         end)
 
+        describe("a click on a title of the classic log", function()
+            local function button(id) return { GetID = function() return id end } end
+            before_each(function()
+                ns.UI:Show()
+                ns.UI_SetSearchMode(true, "log")
+                WowMock.log = { { isHeader = true, title = "Zone" }, { title = "Quest", questID = ns.entries.vc.quests[1].id } }
+            end)
+            after_each(function()
+                WowMock.log = {}
+                _G.IsModifiedClick = nil
+            end)
+
+            it("opens the quest clicked in its tree", function()
+                ns.UI_QuestLogTitleClicked(button(2), "LeftButton")
+                assert.are.equal("tree", ns.char.view)
+            end)
+
+            it("a header, a right click or a shift click (a chat link) opens nothing", function()
+                ns.UI_QuestLogTitleClicked(button(1), "LeftButton")
+                ns.UI_QuestLogTitleClicked(button(2), "RightButton")
+                _G.IsModifiedClick = function() return true end
+                ns.UI_QuestLogTitleClicked(button(2), "LeftButton")
+                assert.are.equal("log", ns.char.view)
+            end)
+
+            it("the game or another addon changing the selection opens nothing", function()
+                _G.C_QuestLog.SetSelectedQuest(ns.entries.vc.quests[1].id)
+                if _G.QuestLog_SetSelection then _G.QuestLog_SetSelection(2) end
+                assert.are.equal("log", ns.char.view)
+            end)
+        end)
+
         it("selecting a quest does nothing when the option is off", function()
             ns.UI:Show()
             ns.UI_SetSearchMode(true, "log")

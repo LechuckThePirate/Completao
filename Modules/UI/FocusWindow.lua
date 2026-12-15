@@ -71,6 +71,17 @@ function ns.HelpersOff()
     return ns.char and ns.char.helpersOff and true or false
 end
 
+-- Each helper can also be switched off on its own (Preferences, under "Quest helpers"; all on by default), kept in
+-- ns.char.helpersDisabled = { [name] = true }: "focusWindow" (the window; the focus still moves the waypoint),
+-- "tomtom" (TomTom's arrow, when TomTom is installed), "gameWaypoint" (the game's own waypoint, when TomTom isn't
+-- used) and "mapPin" (the addon's marker on the world map). The waypoint ones apply to every waypoint the addon sets,
+-- the ones set by hand too; "Quest helpers" off still turns the focus window and its waypoints off whatever these say.
+ns.HELPERS = { "focusWindow", "tomtom", "gameWaypoint", "mapPin" }
+function ns.HelperOn(name)
+    local off = ns.char and ns.char.helpersDisabled
+    return not (off and off[name])
+end
+
 local function inCombat()
     if UnitAffectingCombat and UnitAffectingCombat("player") then return true end
     return InCombatLockdown and InCombatLockdown() and true or false
@@ -988,6 +999,16 @@ function ns.Focus_SetHelpers(on)
     ns.Focus_UpdateTargeting()
 end
 
+-- Switches one helper (ns.HELPERS) on or off. The waypoint is set again at once with what is left on.
+function ns.Focus_SetHelper(name, on)
+    local off = ns.char.helpersDisabled or {}
+    off[name] = (not on) or nil
+    ns.char.helpersDisabled = next(off) and off or nil
+    lastSignature = nil
+    ns.ClearWaypoint()
+    ns.Focus_Refresh(true)
+end
+
 function ns.Focus_ToggleHelpers()
     local on = ns.HelpersOff()
     ns.Focus_SetHelpers(on)
@@ -1011,7 +1032,7 @@ function ns.Focus_Refresh(force)
         -- nothing focused: the message stays up (after a turn-in, or with autofocus on and nothing it can pick,
         -- like quests with no known spot) for the player to click and choose
         local autoWaiting = ready and not suspended and ns.Focus_AutoOn()
-        if idle or autoWaiting then drawIdle() elseif frame then frame:Hide() end
+        if (idle or autoWaiting) and ns.HelperOn("focusWindow") then drawIdle() elseif frame then frame:Hide() end
         return
     end
     if C_QuestLog.IsQuestFlaggedCompleted(id) then
@@ -1029,6 +1050,11 @@ function ns.Focus_Refresh(force)
     local isReady = ns.IsReadyToTurnIn(id)
     local target = ns.Focus_PickStep(steps, isReady)
     retarget(q, steps, target, force, isReady)
+    -- the window switched off on its own: the focus still moves the waypoint
+    if not ns.HelperOn("focusWindow") then
+        if frame then frame:Hide() end
+        return
+    end
     local r, g, b = ns.QuestLevelColorRGB(q.level or q.minLevel)
     local spot = target and steps[target].loc
     local related = relatedQuests(id, spot)

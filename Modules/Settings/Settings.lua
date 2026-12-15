@@ -9,7 +9,7 @@ local SWITCHABLE = {
     filters = true, viewFilters = true, sharedFilters = true, distanceUnit = true,
     openWithQuestLog = true, openOnQuestLog = true, clickThroughCombat = true, clickThroughMoving = true,
     sideCollapsed = true, focusWindow = true, focusLocked = true, focusAuto = true, focusLive = true, followBlizzardFocus = true,
-    setBlizzardFocus = true, hideDone = true, hideBlizzardTracker = true, tabTarget = true, helpersOff = true, consolidateAlts = true,
+    setBlizzardFocus = true, hideDone = true, hideBlizzardTracker = true, tabTarget = true, helpersOff = true, helpersDisabled = true, consolidateAlts = true,
 }
 
 local function deepCopy(value)

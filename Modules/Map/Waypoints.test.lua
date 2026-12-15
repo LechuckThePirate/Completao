@@ -66,6 +66,54 @@ describe("Waypoints", function()
         assert.near(0.421, WowMock.userWaypoint.x, 1e-9)
     end)
 
+    describe("with some markers switched off (ns.HelperOn)", function()
+        local off, pins
+        before_each(function()
+            off, pins = {}, {}
+            ns.HelperOn = function(name) return not off[name] end
+            ns.SetMapPin = function(map) pins[#pins + 1] = map end
+        end)
+
+        it("TomTom's arrow off: the game's waypoint instead, even with TomTom installed", function()
+            local added = false
+            _G.TomTom = { AddWaypoint = function() added = true end }
+            off.tomtom = true
+            assert.is_true(ns.SetWaypoint(elwynn, "Marshal"))
+            assert.is_false(added)
+            assert.are.equal(1429, WowMock.userWaypoint.mapID)
+        end)
+
+        it("the game's waypoint off: only the map marker", function()
+            off.gameWaypoint = true
+            assert.is_true(ns.SetWaypoint(elwynn, "Marshal"))
+            assert.is_nil(WowMock.userWaypoint)
+            assert.are.same({ 1429 }, pins)
+        end)
+
+        it("the map marker off: no pin, the waypoint as usual", function()
+            off.mapPin = true
+            assert.is_true(ns.SetWaypoint(elwynn, "Marshal"))
+            assert.are.same({}, pins)
+            assert.are.equal(1429, WowMock.userWaypoint.mapID)
+        end)
+
+        it("all off: nothing is set, and the player is told why", function()
+            off.gameWaypoint, off.mapPin = true, true
+            assert.is_false(ns.SetWaypoint(elwynn, "Marshal"))
+            assert.is_nil(WowMock.userWaypoint)
+            assert.is_nil(ns.FocusTag())
+            assert.matches("Waypoints are off", WowMock.lastPrint)
+        end)
+
+        it("show on map still marks the spot on the map", function()
+            off.mapPin = true
+            _G.OpenWorldMap = function() end
+            ns.ShowOnMap(elwynn, "Marshal")
+            assert.are.same({ 1429 }, pins)
+            _G.OpenWorldMap = nil
+        end)
+    end)
+
     describe("focus", function()
         local current, mockGet, mockSet
         before_each(function()

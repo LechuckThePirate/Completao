@@ -1749,6 +1749,27 @@ describe("FocusWindow", function()
             assert.near(0.6, WowMock.userWaypoint.x, 1e-9)
         end)
 
+        it("the focus window off on its own: hidden, but the focus still moves the waypoint", function()
+            focus()
+            ns.Focus_SetHelper("focusWindow", false)
+            assert.is_true(ns.char.helpersDisabled.focusWindow)
+            assert.is_false(frame:IsShown())
+            assert.near(0.6, WowMock.userWaypoint.x, 1e-9)
+            assert.are.equal(999001, ns.Focus_Quest())
+            ns.Focus_SetHelper("focusWindow", true)
+            assert.is_nil(ns.char.helpersDisabled) -- nothing left off: no table kept
+            assert.is_true(frame:IsShown())
+        end)
+
+        it("the game's waypoint off on its own: taken away at once, the window stays", function()
+            focus()
+            ns.Focus_SetHelper("gameWaypoint", false)
+            assert.is_nil(WowMock.userWaypoint)
+            assert.is_true(frame:IsShown())
+            assert.is_false(ns.HelperOn("gameWaypoint"))
+            assert.is_true(ns.HelperOn("mapPin"))
+        end)
+
         it("/completao helpers switches them off and on, saying so", function()
             local said = {}
             ns.Print = function(text) said[#said + 1] = text end

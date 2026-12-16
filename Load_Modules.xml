@@ -13,6 +13,7 @@
     <Script file="Modules\UI\MainWindow.lua"/>
     <Script file="Modules\UI\PinnedChains.lua"/>
     <Script file="Modules\UI\Preferences.lua"/>
+    <Script file="Modules\UI\TurnInRoute.lua"/>
     <Script file="Modules\UI\Welcome.lua"/>
     <Script file="Modules\UI\MinimapButton.lua"/>
     <Script file="Modules\UI\Shots.lua"/>

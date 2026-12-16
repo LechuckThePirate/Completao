@@ -307,4 +307,20 @@ ns.AddLocale({ "itIT" }, {
     ["Distance units: %s"] = "Unità di distanza: %s",
     ["Expand all"] = "Espandi tutto",
     ["Collapse all"] = "Comprimi tutto",
+    ["Turn-in route"] = "Percorso di consegna",
+    ["Turn in to %s: %s"] = "Consegna a %s: %s",
+    ["Turn-in route: %d stops planned in Navegao!!."] = "Percorso di consegna: %d tappe pianificate in Navegao!!.",
+    ["%d selected"] = "%d selezionate",
+    ["no place known for the turn-in"] = "luogo di consegna sconosciuto",
+    ["Tick the quests to turn in: Navegao!! plans the way through all of them."] =
+        "Spunta le missioni da consegnare: Navegao!! pianifica il percorso per tutte.",
+    ["No quests ready to turn in."] = "Nessuna missione pronta da consegnare.",
+    ["All"] = "Tutte",
+    ["Plan route"] = "Pianifica percorso",
+    ["Navegao!! needed"] = "Serve Navegao!!",
+    ["Install Navegao!! to plan a route through the quests you want to turn in, flights, boats and hearthstone included."] =
+        "Installa Navegao!! per pianificare un percorso tra le missioni da consegnare, con voli, navi e pietra del ritorno.",
+    ["Press Ctrl+C to copy the address."] = "Premi Ctrl+C per copiare l'indirizzo.",
+    ["Pick the quests to turn in and get one route through them all."] = "Scegli le missioni da consegnare e ottieni un unico percorso per tutte.",
+    ["Needs Navegao!!."] = "Richiede Navegao!!.",
 })

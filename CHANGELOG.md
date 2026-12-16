@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New: turn-in route. A button in the focus window's title bar and in the main window's header lists the quests ready to turn in, nearest first; tick the ones you want to hand in and Navegao!! plans one route through all their turn-ins, flights, boats and hearthstone included (quests for the same NPC are one stop). Without Navegao!! the button tells you where to get it.
+
 ## 2.4.1
 
 - New: on WoW Forever, about 270 quests get spots on the map from World of Tools: Database that they lacked: around 90 get their objectives (about 10 in Riverglades), and about 110 where they start and 170 where they end, many in Ironforge and Orgrimmar. They only fill what is missing; the quests' own data stays as it is.

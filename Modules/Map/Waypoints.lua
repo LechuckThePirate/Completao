@@ -54,6 +54,15 @@ local function worldPos(map, x, y)
     if continent and pos then return continent, pos.x, pos.y end
 end
 
+-- Where a location is in the world: continent, x (north), y (west) in yards; nil when it can't be placed.
+function ns.WorldPos(loc)
+    local map = ns.ResolveMap(loc)
+    if not map then return nil end
+    local c, x, y = worldPos(map, loc.x / 100, loc.y / 100)
+    if not c or x ~= x or y ~= y then return nil end
+    return c, x, y
+end
+
 -- The player's map and position on it (0-1), or nil.
 function ns.PlayerPosition()
     local map = C_Map.GetBestMapForUnit("player")
@@ -61,6 +70,15 @@ function ns.PlayerPosition()
     if not p then return nil end
     local x, y = p:GetXY()
     return map, x, y
+end
+
+-- The player's place in the world (as ns.WorldPos), or nil.
+function ns.PlayerWorldPos()
+    local map, px, py = ns.PlayerPosition()
+    if not map then return nil end
+    local c, x, y = worldPos(map, px, py)
+    if not c or x ~= x or y ~= y then return nil end
+    return c, x, y
 end
 
 -- Distance in yards from the player to a location, or nil when it can't be told (no coordinates, the

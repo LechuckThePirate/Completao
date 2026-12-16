@@ -12,6 +12,14 @@ describe("MainWindow", function()
         assert.is_true(ns.UI._set.SetToplevel[1])
     end)
 
+    it("its header has the turn-in route button, which says where to get Navegao without it", function()
+        _G.NavegaoAPI = nil
+        local button = ns.UI.turnInButton
+        assert.is_not_nil(button)
+        button:Click()
+        assert.is_true(CompletaoNavegaoNeededFrame:IsShown())
+    end)
+
     it("opens on the saved entry and draws its tree", function()
         assert.is_true(ns.UI:IsShown())
         local _, n = ShownNodes()

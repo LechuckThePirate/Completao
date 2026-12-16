@@ -1163,6 +1163,17 @@ local function createFrame()
     switch.Update()
     frame.consolidateSwitch = switch
 
+    -- Turn-in route (TurnInRoute.lua): the quests ready to hand in, one route through the ones picked, with Navegao
+    local turnIn = CreateFrame("Button", nil, bar)
+    turnIn:SetSize(20, 20)
+    turnIn:SetPoint("RIGHT", switch, "LEFT", -8, 0)
+    turnIn:SetNormalTexture("Interface\\GossipFrame\\ActiveQuestIcon")
+    turnIn:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    turnIn:SetScript("OnClick", function() ns.TurnIn_Open() end)
+    turnIn:SetScript("OnEnter", function(self) ns.TurnIn_Tooltip(self, "ANCHOR_BOTTOMLEFT") end)
+    turnIn:SetScript("OnLeave", GameTooltip_Hide)
+    frame.turnInButton = turnIn
+
     -- Global progress, between the medallion and the title plate: the character's quests done over all of them.
     local progress = T.CreateProgressBar(bar, 14, "gold", true)
     progress:SetPoint("LEFT", bar, "LEFT", MEDALLION - 4, 0)

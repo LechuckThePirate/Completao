@@ -308,7 +308,6 @@ ns.AddLocale({ "itIT" }, {
     ["Expand all"] = "Espandi tutto",
     ["Collapse all"] = "Comprimi tutto",
     ["Turn-in route"] = "Percorso di consegna",
-    ["Turn in to %s: %s"] = "Consegna a %s: %s",
     ["Turn-in route: %d stops planned in Navegao!!."] = "Percorso di consegna: %d tappe pianificate in Navegao!!.",
     ["%d selected"] = "%d selezionate",
     ["no place known for the turn-in"] = "luogo di consegna sconosciuto",

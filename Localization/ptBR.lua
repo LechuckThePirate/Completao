@@ -307,7 +307,6 @@ ns.AddLocale({ "ptBR" }, {
     ["Expand all"] = "Expandir tudo",
     ["Collapse all"] = "Recolher tudo",
     ["Turn-in route"] = "Rota de entregas",
-    ["Turn in to %s: %s"] = "Entregar a %s: %s",
     ["Turn-in route: %d stops planned in Navegao!!."] = "Rota de entregas: %d paradas planejadas no Navegao!!.",
     ["%d selected"] = "%d selecionadas",
     ["no place known for the turn-in"] = "local de entrega desconhecido",

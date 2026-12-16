@@ -308,7 +308,6 @@ ns.AddLocale({ "esES", "esMX" }, {
     ["Expand all"] = "Expandir todo",
     ["Collapse all"] = "Contraer todo",
     ["Turn-in route"] = "Ruta de entregas",
-    ["Turn in to %s: %s"] = "Entregar a %s: %s",
     ["Turn-in route: %d stops planned in Navegao!!."] = "Ruta de entregas: %d paradas planificadas en Navegao!!.",
     ["%d selected"] = "%d marcadas",
     ["no place known for the turn-in"] = "no se sabe dónde se entrega",

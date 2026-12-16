@@ -309,7 +309,6 @@ ns.AddLocale({ "frFR" }, {
     ["Expand all"] = "Tout développer",
     ["Collapse all"] = "Tout réduire",
     ["Turn-in route"] = "Itinéraire de rendu",
-    ["Turn in to %s: %s"] = "Rendre à %s : %s",
     ["Turn-in route: %d stops planned in Navegao!!."] = "Itinéraire de rendu : %d étapes planifiées dans Navegao!!.",
     ["%d selected"] = "%d sélectionnées",
     ["no place known for the turn-in"] = "lieu de rendu inconnu",

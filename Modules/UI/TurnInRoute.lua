@@ -94,7 +94,8 @@ function ns.TurnIn_Stops(entries)
     end
     for _, s in ipairs(ordered) do
         local quests = table.concat(s.titles, ", ")
-        s.title = s.npc and L["Turn in to %s: %s"]:format(s.npc, quests) or L["Turn in: %s"]:format(quests)
+        -- Navegao says "Go to <title>": the NPC and what is handed in to them
+        s.title = s.npc and (s.npc .. ": " .. quests) or quests
     end
     return ordered
 end

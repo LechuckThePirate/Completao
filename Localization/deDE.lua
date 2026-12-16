@@ -308,7 +308,6 @@ ns.AddLocale({ "deDE" }, {
     ["Expand all"] = "Alle aufklappen",
     ["Collapse all"] = "Alle zuklappen",
     ["Turn-in route"] = "Abgaberoute",
-    ["Turn in to %s: %s"] = "Abgeben bei %s: %s",
     ["Turn-in route: %d stops planned in Navegao!!."] = "Abgaberoute: %d Stopps in Navegao!! geplant.",
     ["%d selected"] = "%d ausgewählt",
     ["no place known for the turn-in"] = "Abgabeort unbekannt",

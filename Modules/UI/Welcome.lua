@@ -12,9 +12,12 @@ local ISSUES_URL = "https://github.com/LechuckThePirate/Completao/issues"
 -- Mirrors the latest entry in CHANGELOG.md -- update this alongside it (and the version bump) on every
 -- release; shown as-is, scrollable, in the window below.
 local LATEST_CHANGELOG_TEXT = table.concat({
-    "- New: on WoW Forever, about 270 quests get spots on the map they lacked, from World of Tools: Database: " ..
-        "around 90 get their objectives (about 10 in Riverglades), and about 110 where they start and 170 where " ..
-        "they end, many in Ironforge and Orgrimmar. Only what was missing is filled in.",
+    "- New: quest route. A button with a map, in the focus window's title bar and in the main window's header, " ..
+        "lists your quests (filter them to the tracked or the completed ones), and Plan route takes you through the ones " ..
+        "you pick, with Navegao!!.",
+    "- New: works with OpenMap. On its seamless map the marker shows wherever the spot is in view, and Completao!! " ..
+        "has a button in OpenMap's menu: a click switches the marker on or off, a right-click opens this window.",
+    "- Fixed: the Feast of Winter Veil now shows in the Events section.",
 }, "\n")
 
 -- The other addons of the same author, shown with their links.

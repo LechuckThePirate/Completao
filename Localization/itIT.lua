@@ -327,4 +327,5 @@ ns.AddLocale({ "itIT" }, {
     ["Pick quests and get one route through them all: to their objectives, or to the turn-in once done."] =
         "Scegli le missioni e ottieni un solo percorso: verso i loro obiettivi, o alla consegna una volta completate.",
     ["Tracked"] = "Seguita",
+    ["open Completao!!'s window"] = "aprire la finestra di Completao!!",
 })

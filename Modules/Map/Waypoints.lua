@@ -152,7 +152,8 @@ end
 
 -- Our own marker on the world map: a bouncing navigation-style pin with the addon's icon in its head. It
 -- hangs from the map's canvas (moves and zooms with it) and is counter-scaled to keep its size. Shown only
--- while the visible map is the location's, and cleared when the map closes.
+-- while the visible map is the location's (under OpenMap's stitched view, wherever the view shows it: placed by
+-- world position, OpenMapBridge.lua), and cleared when the map closes.
 local pinState, pinHolder, pinFrame
 
 local function mapCanvas()
@@ -194,16 +195,35 @@ local function ensurePin()
     pinHolder:SetScript("OnUpdate", function(self)
         local st = pinState
         local canvasNow = mapCanvas()
-        if not (st and canvasNow and WorldMapFrame:GetMapID() == st.map) then
+        local stitched = st and canvasNow and ns.OpenMap_Stitched and ns.OpenMap_Stitched()
+        if not (st and canvasNow and (stitched or WorldMapFrame:GetMapID() == st.map)) then
             self:SetAlpha(0)
             return
         end
-        self:SetAlpha(1)
         local w, h = canvasNow:GetWidth(), canvasNow:GetHeight()
-        if w ~= self.w or h ~= self.h or st ~= self.st then
-            self.w, self.h, self.st = w, h, st
+        if stitched then
+            -- the map underneath follows the view: placed again every frame, by where the spot is in the world
+            if st.world == nil then
+                local c, wx, wy = worldPos(st.map, st.x / 100, st.y / 100)
+                st.world = c and { c, wx, wy } or false
+            end
+            local mx, my
+            if st.world then mx, my = ns.OpenMap_CanvasPos(st.world[1], st.world[2], st.world[3]) end
+            if not mx then
+                self:SetAlpha(0)
+                return
+            end
+            self:SetAlpha(1)
             self:ClearAllPoints()
-            self:SetPoint("CENTER", canvasNow, "TOPLEFT", st.x / 100 * w, -st.y / 100 * h)
+            self:SetPoint("CENTER", canvasNow, "TOPLEFT", mx * w, -my * h)
+            self.st = nil -- (placed again as below once back on the game's own map)
+        else
+            self:SetAlpha(1)
+            if w ~= self.w or h ~= self.h or st ~= self.st then
+                self.w, self.h, self.st = w, h, st
+                self:ClearAllPoints()
+                self:SetPoint("CENTER", canvasNow, "TOPLEFT", st.x / 100 * w, -st.y / 100 * h)
+            end
         end
         local scale = WorldMapFrame.GetCanvasScale and WorldMapFrame:GetCanvasScale() or 1
         if scale and scale > 0 and scale ~= self.scale then

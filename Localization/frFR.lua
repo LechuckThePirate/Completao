@@ -308,18 +308,20 @@ ns.AddLocale({ "frFR" }, {
     ["Distance units: %s"] = "Unités de distance : %s",
     ["Expand all"] = "Tout développer",
     ["Collapse all"] = "Tout réduire",
-    ["Turn-in route"] = "Itinéraire de rendu",
-    ["Turn-in route: %d stops planned in Navegao!!."] = "Itinéraire de rendu : %d étapes planifiées dans Navegao!!.",
     ["%d selected"] = "%d sélectionnées",
-    ["no place known for the turn-in"] = "lieu de rendu inconnu",
-    ["Tick the quests to turn in: Navegao!! plans the way through all of them."] = "Cochez les quêtes à rendre : Navegao!! planifie le chemin pour toutes.",
-    ["No quests ready to turn in."] = "Aucune quête prête à rendre.",
     ["All"] = "Toutes",
     ["Plan route"] = "Planifier l'itinéraire",
     ["Navegao!! needed"] = "Navegao!! requis",
-    ["Install Navegao!! to plan a route through the quests you want to turn in, flights, boats and hearthstone included."] =
-        "Installez Navegao!! pour planifier un itinéraire passant par les quêtes à rendre, vols, bateaux et pierre de foyer compris.",
     ["Press Ctrl+C to copy the address."] = "Appuyez sur Ctrl+C pour copier l'adresse.",
-    ["Pick the quests to turn in and get one route through them all."] = "Choisissez les quêtes à rendre et obtenez un seul itinéraire pour toutes.",
     ["Needs Navegao!!."] = "Nécessite Navegao!!.",
+    ["Quest route"] = "Itinéraire de quêtes",
+    ["Quest route: %d stops planned in Navegao!!."] = "Itinéraire de quêtes : %d étapes planifiées dans Navegao!!.",
+    ["no place known for the next step"] = "aucun lieu connu pour la prochaine étape",
+    ["Tick the quests to go to: Navegao!! plans the way through all of them."] = "Cochez les quêtes où aller : Navegao!! planifie le chemin à travers toutes.",
+    ["No quests in the log match the filters."] = "Aucune quête du journal ne correspond aux filtres.",
+    ["Install Navegao!! to plan a route through the quests you pick, flights, boats and hearthstone included."] =
+        "Installez Navegao!! pour planifier un itinéraire à travers les quêtes choisies, vols, bateaux et pierre de foyer compris.",
+    ["Pick quests and get one route through them all: to their objectives, or to the turn-in once done."] =
+        "Choisissez des quêtes et obtenez un seul itinéraire : vers leurs objectifs, ou vers le rendu une fois terminées.",
+    ["Tracked"] = "Suivie",
 })

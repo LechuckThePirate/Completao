@@ -1,10 +1,11 @@
 local _, ns = ...
 local C_QuestLog = ns.QuestLog or C_QuestLog -- never the game's table directly (QuestLogCompat.lua)
 
--- "Turn-in route": the quests in the log that are ready to turn in, nearest first; the player ticks the ones to
--- hand in and Navegao!! (optional, a separate addon) gets one route through all their turn-ins, flights, boats and
--- hearthstone included. Opened from the focus window's title bar and from the main window's header. Without
--- Navegao the button is still there: it tells where to get it.
+-- "Quest route": the quests in the log, nearest first, each with where to go next (the turn-in once it is done, else
+-- its nearest objective left, as the focus window picks it); filters keep only the tracked ones, the completed ones,
+-- or both. The player ticks the ones to go to and Navegao!! (optional, a separate addon) gets one route through all
+-- of them, flights, boats and hearthstone included. Opened from the focus window's title bar and from the main
+-- window's header. Without Navegao the button is still there: it tells where to get it.
 
 local T = ns.Theme
 local L = ns.L
@@ -12,7 +13,9 @@ local L = ns.L
 local NAVEGAO_URL = "https://www.curseforge.com/wow/addons/navegao-forever"
 local WIDTH, ROW_H, VISIBLE_ROWS = 440, 38, 9
 local PAD = 16
-local LIST_TOP, FOOTER_H = 52, 54
+local LIST_TOP, FOOTER_H = 80, 54
+-- the buttons' icon: a map with a route on it
+ns.ROUTE_ICON = "Interface\\Icons\\INV_Misc_Map_01"
 
 local dialog, install
 
@@ -30,20 +33,30 @@ local function zoneName(loc)
     return info and info.name or nil
 end
 
--- The quests ready to turn in: { id, q, loc (the turn-in), npc, zone, dist, canRoute }, the nearest first, then
--- the ones whose distance can't be told (another continent) by zone, then those with no place for the turn-in.
+-- The quests in the log: { id, q, ready, tracked, loc (where to go: the turn-in when ready, else the nearest
+-- objective left), npc (the turn-in's), objective (the objective's text), zone, dist, canRoute }, the nearest first,
+-- then the ones whose distance can't be told (another continent) by zone, then those with no place known.
 function ns.TurnIn_List()
     local out, seen = {}, {}
     for i = 1, C_QuestLog.GetNumQuestLogEntries() do
         local info = C_QuestLog.GetInfo(i)
         local id = info and not info.isHeader and info.questID
-        if id and id > 0 and not seen[id] and ns.IsReadyToTurnIn(id) then
+        if id and id > 0 and not seen[id] then
             seen[id] = true
             local q = questDef(id, info)
             local steps = ns.QuestSteps(q)
-            local loc = steps[#steps].loc
+            local ready = ns.IsReadyToTurnIn(id) and true or false
+            local loc, npc, objective
+            if ready then
+                loc = steps[#steps] and steps[#steps].loc
+                npc = loc and loc.npc
+            else
+                local step = steps[ns.Focus_PickStep(steps, false) or 0]
+                loc, objective = step and step.loc, step and step.label
+            end
             local canRoute = loc and ns.CanWaypoint(loc) or false
-            out[#out + 1] = { id = id, q = q, loc = loc, npc = loc and loc.npc, zone = zoneName(loc),
+            out[#out + 1] = { id = id, q = q, ready = ready, tracked = ns.IsQuestTracked(id) and true or false,
+                loc = loc, npc = npc, objective = objective, zone = zoneName(loc),
                 dist = canRoute and ns.DistanceTo(loc) or nil, canRoute = canRoute, order = #out + 1 }
         end
     end
@@ -58,7 +71,17 @@ function ns.TurnIn_List()
     return out
 end
 
--- The stops for the chosen entries: one per NPC (two quests for the same NPC are one stop), in the order to go:
+-- The entries the filters keep: only the tracked quests, only the completed ones, both, or (neither on) all.
+function ns.TurnIn_Filter(list, tracked, completed)
+    local out = {}
+    for _, e in ipairs(list) do
+        if (not tracked or e.tracked) and (not completed or e.ready) then out[#out + 1] = e end
+    end
+    return out
+end
+
+-- The stops for the chosen entries: one per turn-in NPC (two quests for the same NPC are one stop), one per
+-- objective, in the order to go:
 -- from the player, always the nearest stop left on the same continent; when none is left there, the first one
 -- left in the list's order (the list puts the nearest first), and on from it.
 function ns.TurnIn_Stops(entries)
@@ -66,10 +89,11 @@ function ns.TurnIn_Stops(entries)
     for _, e in ipairs(entries) do
         if e.canRoute then
             local map = ns.ResolveMap(e.loc)
-            local key = (e.npc or "") .. "|" .. map .. "|" .. math.floor(e.loc.x) .. "|" .. math.floor(e.loc.y)
+            local key = e.ready and ((e.npc or "") .. "|" .. map .. "|" .. math.floor(e.loc.x) .. "|" .. math.floor(e.loc.y))
+                or ("quest|" .. e.id)
             local stop = byKey[key]
             if not stop then
-                stop = { loc = e.loc, npc = e.npc, titles = {} }
+                stop = { loc = e.loc, npc = e.npc, objective = e.objective, titles = {} }
                 stop.c, stop.x, stop.y = ns.WorldPos(e.loc)
                 byKey[key] = stop
                 stops[#stops + 1] = stop
@@ -94,8 +118,12 @@ function ns.TurnIn_Stops(entries)
     end
     for _, s in ipairs(ordered) do
         local quests = table.concat(s.titles, ", ")
-        -- Navegao says "Go to <title>": the NPC and what is handed in to them
-        s.title = s.npc and (s.npc .. ": " .. quests) or quests
+        -- Navegao says "Go to <title>": the NPC and what is handed in to them, or the objective and its quest
+        if s.objective then
+            s.title = s.objective .. " (" .. quests .. ")"
+        else
+            s.title = s.npc and (s.npc .. ": " .. quests) or quests
+        end
     end
     return ordered
 end
@@ -112,7 +140,7 @@ function ns.TurnIn_Route(entries)
         if ok and done then added = added + 1 end
     end
     if added > 0 then
-        ns.Print(L["Turn-in route: %d stops planned in Navegao!!."]:format(added))
+        ns.Print(L["Quest route: %d stops planned in Navegao!!."]:format(added))
         if NavegaoAPI.ShowPanel then pcall(NavegaoAPI.ShowPanel) end
     end
     return added
@@ -200,12 +228,14 @@ local function fill()
         local row = getRow(i)
         row.entry = e
         local r, g, b = ns.QuestLevelColorRGB(e.q.level or e.q.minLevel)
-        row.name:SetText(ns.QuestStatusIconText("ready", 14) .. ns.QuestPrefix(e.q) .. ns.QuestTitle(e.id, e.q.name))
+        row.name:SetText(ns.QuestStatusIconText(e.ready and "ready" or "progress", 14) .. ns.QuestPrefix(e.q)
+            .. ns.QuestTitle(e.id, e.q.name))
         row.name:SetTextColor(r, g, b)
         local where = {}
         if e.npc then where[#where + 1] = e.npc end
+        if e.objective then where[#where + 1] = e.objective end
         if e.zone then where[#where + 1] = e.zone end
-        if not e.canRoute then where[#where + 1] = L["no place known for the turn-in"] end
+        if not e.canRoute then where[#where + 1] = L["no place known for the next step"] end
         row.where:SetText(table.concat(where, " - "))
         row.dist:SetText(e.dist and ns.FormatDistance(e.dist) or "")
         row.check:SetChecked(e.checked)
@@ -220,6 +250,15 @@ local function fill()
     updateFooter()
 end
 
+-- The list the filters keep, out of every quest in the log (ticks stay on the quests a filter hides).
+local function applyFilters()
+    local f = ns.char and ns.char.routeFilters or {}
+    dialog.tracked:SetChecked(f.tracked and true or false)
+    dialog.completed:SetChecked(f.completed and true or false)
+    dialog.entries = ns.TurnIn_Filter(dialog.everything, f.tracked, f.completed)
+    fill()
+end
+
 local function setAll(on)
     for _, e in ipairs(dialog.entries) do e.checked = on and e.canRoute or false end
     fill()
@@ -227,12 +266,31 @@ end
 
 local function createDialog()
     local listH = VISIBLE_ROWS * ROW_H
-    dialog = styledWindow("CompletaoTurnInFrame", WIDTH, LIST_TOP + listH + FOOTER_H + 8, L["Turn-in route"])
+    dialog = styledWindow("CompletaoTurnInFrame", WIDTH, LIST_TOP + listH + FOOTER_H + 8, L["Quest route"])
     dialog.rows = {}
 
     local hint = T.Text(dialog, "small", "muted", "ARTWORK")
     hint:SetPoint("TOP", dialog.title, "BOTTOM", 0, -4)
-    hint:SetText(L["Tick the quests to turn in: Navegao!! plans the way through all of them."])
+    hint:SetText(L["Tick the quests to go to: Navegao!! plans the way through all of them."])
+
+    -- the filters, kept for the character
+    local function filter(key, label, anchor, x)
+        local box = CreateFrame("CheckButton", nil, dialog, "UICheckButtonTemplate")
+        box:SetSize(24, 24)
+        if anchor then box:SetPoint("LEFT", anchor, "RIGHT", x, 0) else box:SetPoint("TOPLEFT", PAD, -50) end
+        box.label = T.Text(box, "body", "text", "ARTWORK")
+        box.label:SetPoint("LEFT", box, "RIGHT", 2, 0)
+        box.label:SetText(label)
+        box:SetScript("OnClick", function(self)
+            if not ns.char then return end
+            ns.char.routeFilters = ns.char.routeFilters or {}
+            ns.char.routeFilters[key] = self:GetChecked() and true or nil
+            applyFilters()
+        end)
+        return box
+    end
+    dialog.tracked = filter("tracked", L["Tracked"])
+    dialog.completed = filter("completed", L["Completed"], dialog.tracked.label, 16)
 
     dialog.scroll = CreateFrame("ScrollFrame", nil, dialog)
     dialog.scroll:SetPoint("TOPLEFT", PAD, -LIST_TOP)
@@ -249,7 +307,7 @@ local function createDialog()
 
     dialog.empty = T.Text(dialog, "body", "muted", "ARTWORK")
     dialog.empty:SetPoint("CENTER", dialog.scroll, "CENTER", 0, 0)
-    dialog.empty:SetText(L["No quests ready to turn in."])
+    dialog.empty:SetText(L["No quests in the log match the filters."])
 
     local all = T.CreateGhostButton(dialog, L["All"], 70, 24)
     all:SetPoint("BOTTOMLEFT", PAD, 18)
@@ -280,7 +338,7 @@ local function createInstall()
     text:SetPoint("TOPRIGHT", -PAD, -46)
     text:SetJustifyH("LEFT")
     text:SetWordWrap(true)
-    text:SetText(L["Install Navegao!! to plan a route through the quests you want to turn in, flights, boats and hearthstone included."])
+    text:SetText(L["Install Navegao!! to plan a route through the quests you pick, flights, boats and hearthstone included."])
     install.text = text
 
     local box = CreateFrame("EditBox", nil, install, "BackdropTemplate")
@@ -326,16 +384,17 @@ function ns.TurnIn_Open()
         dialog:Hide()
         return
     end
-    dialog.entries = ns.TurnIn_List()
-    fill()
+    dialog.everything = ns.TurnIn_List()
+    applyFilters()
     dialog:Show()
 end
 
 -- The tooltip of the buttons that open it.
 function ns.TurnIn_Tooltip(owner, anchor)
     GameTooltip:SetOwner(owner, anchor or "ANCHOR_RIGHT")
-    GameTooltip:AddLine(L["Turn-in route"], 1, 1, 1)
-    GameTooltip:AddLine(L["Pick the quests to turn in and get one route through them all."], 0.5, 0.8, 1, true)
+    GameTooltip:AddLine(L["Quest route"], 1, 1, 1)
+    GameTooltip:AddLine(L["Pick quests and get one route through them all: to their objectives, or to the turn-in once done."],
+        0.5, 0.8, 1, true)
     if not ns.HasNavegao() then GameTooltip:AddLine(L["Needs Navegao!!."], 1, 0.5, 0.25) end
     GameTooltip:Show()
 end

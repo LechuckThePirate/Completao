@@ -307,19 +307,21 @@ ns.AddLocale({ "itIT" }, {
     ["Distance units: %s"] = "Unità di distanza: %s",
     ["Expand all"] = "Espandi tutto",
     ["Collapse all"] = "Comprimi tutto",
-    ["Turn-in route"] = "Percorso di consegna",
-    ["Turn-in route: %d stops planned in Navegao!!."] = "Percorso di consegna: %d tappe pianificate in Navegao!!.",
     ["%d selected"] = "%d selezionate",
-    ["no place known for the turn-in"] = "luogo di consegna sconosciuto",
-    ["Tick the quests to turn in: Navegao!! plans the way through all of them."] =
-        "Spunta le missioni da consegnare: Navegao!! pianifica il percorso per tutte.",
-    ["No quests ready to turn in."] = "Nessuna missione pronta da consegnare.",
     ["All"] = "Tutte",
     ["Plan route"] = "Pianifica percorso",
     ["Navegao!! needed"] = "Serve Navegao!!",
-    ["Install Navegao!! to plan a route through the quests you want to turn in, flights, boats and hearthstone included."] =
-        "Installa Navegao!! per pianificare un percorso tra le missioni da consegnare, con voli, navi e pietra del ritorno.",
     ["Press Ctrl+C to copy the address."] = "Premi Ctrl+C per copiare l'indirizzo.",
-    ["Pick the quests to turn in and get one route through them all."] = "Scegli le missioni da consegnare e ottieni un unico percorso per tutte.",
     ["Needs Navegao!!."] = "Richiede Navegao!!.",
+    ["Quest route"] = "Percorso missioni",
+    ["Quest route: %d stops planned in Navegao!!."] = "Percorso missioni: %d tappe pianificate in Navegao!!.",
+    ["no place known for the next step"] = "nessun luogo noto per il prossimo passo",
+    ["Tick the quests to go to: Navegao!! plans the way through all of them."] =
+        "Spunta le missioni dove andare: Navegao!! pianifica il percorso attraverso tutte.",
+    ["No quests in the log match the filters."] = "Nessuna missione del registro corrisponde ai filtri.",
+    ["Install Navegao!! to plan a route through the quests you pick, flights, boats and hearthstone included."] =
+        "Installa Navegao!! per pianificare un percorso tra le missioni scelte, con voli, navi e pietra del ritorno.",
+    ["Pick quests and get one route through them all: to their objectives, or to the turn-in once done."] =
+        "Scegli le missioni e ottieni un solo percorso: verso i loro obiettivi, o alla consegna una volta completate.",
+    ["Tracked"] = "Seguita",
 })

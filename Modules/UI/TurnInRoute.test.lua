@@ -29,7 +29,7 @@ describe("TurnInRoute", function()
 
     before_each(function()
         WowMock.Reset()
-        _G.NavegaoAPI = nil
+        _G.NavegaoAPI, _G.CompletaoTurnInFrame = nil, nil
         WowMock.maps[1429] = { name = "Area12", mapType = Enum.UIMapType.Zone }
         ns = LoadAddon()
         ns.RegisterEntry({ id = "z", name = "Zone", category = "zones" })
@@ -68,7 +68,6 @@ describe("TurnInRoute", function()
         inLog(999006, true)
         inLog(999004, true)
         inLog(999001, true)
-        inLog(999003, false) -- not ready: left out
         inLog(999002, true)
         assert.are.same({ 999002, 999001, 999004, 999006 }, ids(ns.TurnIn_List()))
         local list = ns.TurnIn_List()
@@ -76,6 +75,50 @@ describe("TurnInRoute", function()
         assert.are.equal("Area12", list[1].zone)
         assert.are.equal(30, list[1].dist)
         assert.is_false(list[4].canRoute)
+    end)
+
+    it("lists the quests not done yet too, going to their nearest objective left", function()
+        inLog(999003, false)
+        inLog(999001, true)
+        local list = ns.TurnIn_List()
+        assert.are.same({ 999001, 999003 }, ids(list)) -- the objective's spot has no NPC: no distance in this world
+        local e = list[2]
+        assert.is_false(e.ready)
+        assert.are.equal("Thing", e.objective)
+        assert.is_nil(e.npc)
+        assert.are.equal(10, e.loc.x)
+        assert.is_true(e.canRoute)
+        local stops = ns.TurnIn_Stops({ e })
+        assert.are.equal("Thing (Owl Watch)", stops[1].title)
+    end)
+
+    it("filters: only the tracked, only the completed, both or neither", function()
+        local list = {
+            { id = 1, tracked = true, ready = true }, { id = 2, tracked = true, ready = false },
+            { id = 3, tracked = false, ready = true }, { id = 4, tracked = false, ready = false },
+        }
+        assert.are.same({ 1, 2, 3, 4 }, ids(ns.TurnIn_Filter(list)))
+        assert.are.same({ 1, 2 }, ids(ns.TurnIn_Filter(list, true)))
+        assert.are.same({ 1, 3 }, ids(ns.TurnIn_Filter(list, false, true)))
+        assert.are.same({ 1 }, ids(ns.TurnIn_Filter(list, true, true)))
+    end)
+
+    it("the window's filters are kept for the character, and ticks survive them", function()
+        withNavegao()
+        inLog(999001, true)
+        inLog(999003, false)
+        ns.TurnIn_Open()
+        local dialog = CompletaoTurnInFrame
+        assert.are.equal(2, #dialog.entries)
+        dialog.rows[2]:Click() -- the one not done
+        dialog.completed:SetChecked(true)
+        dialog.completed:Click()
+        assert.are.equal(1, #dialog.entries)
+        assert.is_true(ns.char.routeFilters.completed)
+        dialog.completed:SetChecked(false)
+        dialog.completed:Click()
+        assert.are.equal(2, #dialog.entries)
+        assert.is_true(dialog.rows[2].check:GetChecked())
     end)
 
     it("makes one stop per NPC and goes always to the nearest one left, other continents after", function()
@@ -95,7 +138,7 @@ describe("TurnInRoute", function()
         assert.are.same({ "go", 1429, 0.2, 0.21, "Farmer Bob: Pest Control" }, calls[1])
         assert.are.same({ "add", 1429, 0.81, 0.82, "Watcher Bo: Owl Watch" }, calls[2])
         assert.is_true(calls.shown)
-        assert.are.equal("Turn-in route: 2 stops planned in Navegao!!.", WowMock.chatted)
+        assert.are.equal("Quest route: 2 stops planned in Navegao!!.", WowMock.chatted)
     end)
 
     it("without Navegao plans nothing and the button says where to get it", function()
@@ -148,8 +191,10 @@ describe("TurnInRoute", function()
         assert.are.equal("0 selected", dialog.count:GetText())
     end)
 
-    it("says so when no quest is ready", function()
+    it("says so when no quest matches", function()
         withNavegao()
+        inLog(999003, false)
+        ns.char.routeFilters = { completed = true }
         ns.TurnIn_Open()
         assert.is_true(CompletaoTurnInFrame.empty:IsShown())
     end)
@@ -158,7 +203,7 @@ describe("TurnInRoute", function()
         inLog(999001, false)
         assert.is_true(ns.Focus_Set(999001))
         local button = CompletaoFocusFrame.turnIn
-        assert.is_not_nil(button)
+        assert.are.equal("Interface\\Icons\\INV_Misc_Map_01", button._set.SetNormalTexture[1])
         button:Click()
         assert.is_true(CompletaoNavegaoNeededFrame:IsShown())
     end)

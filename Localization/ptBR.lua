@@ -306,18 +306,20 @@ ns.AddLocale({ "ptBR" }, {
     ["Distance units: %s"] = "Unidades de distância: %s",
     ["Expand all"] = "Expandir tudo",
     ["Collapse all"] = "Recolher tudo",
-    ["Turn-in route"] = "Rota de entregas",
-    ["Turn-in route: %d stops planned in Navegao!!."] = "Rota de entregas: %d paradas planejadas no Navegao!!.",
     ["%d selected"] = "%d selecionadas",
-    ["no place known for the turn-in"] = "local de entrega desconhecido",
-    ["Tick the quests to turn in: Navegao!! plans the way through all of them."] = "Marque as missões a entregar: o Navegao!! planeja o caminho por todas.",
-    ["No quests ready to turn in."] = "Nenhuma missão pronta para entregar.",
     ["All"] = "Todas",
     ["Plan route"] = "Planejar rota",
     ["Navegao!! needed"] = "Navegao!! necessário",
-    ["Install Navegao!! to plan a route through the quests you want to turn in, flights, boats and hearthstone included."] =
-        "Instale o Navegao!! para planejar uma rota pelas missões que você quer entregar, com voos, barcos e pedra de regresso.",
     ["Press Ctrl+C to copy the address."] = "Pressione Ctrl+C para copiar o endereço.",
-    ["Pick the quests to turn in and get one route through them all."] = "Escolha as missões a entregar e receba uma única rota por todas.",
     ["Needs Navegao!!."] = "Requer Navegao!!.",
+    ["Quest route"] = "Rota de missões",
+    ["Quest route: %d stops planned in Navegao!!."] = "Rota de missões: %d paradas planejadas no Navegao!!.",
+    ["no place known for the next step"] = "nenhum lugar conhecido para o próximo passo",
+    ["Tick the quests to go to: Navegao!! plans the way through all of them."] = "Marque as missões para onde ir: o Navegao!! planeja o caminho por todas.",
+    ["No quests in the log match the filters."] = "Nenhuma missão do registro corresponde aos filtros.",
+    ["Install Navegao!! to plan a route through the quests you pick, flights, boats and hearthstone included."] =
+        "Instale o Navegao!! para planejar uma rota pelas missões escolhidas, com voos, barcos e pedra de regresso.",
+    ["Pick quests and get one route through them all: to their objectives, or to the turn-in once done."] =
+        "Escolha missões e obtenha uma só rota: para os objetivos, ou para a entrega quando concluídas.",
+    ["Tracked"] = "Acompanhada",
 })

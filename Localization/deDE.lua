@@ -307,18 +307,20 @@ ns.AddLocale({ "deDE" }, {
     ["Distance units: %s"] = "Entfernungseinheit: %s",
     ["Expand all"] = "Alle aufklappen",
     ["Collapse all"] = "Alle zuklappen",
-    ["Turn-in route"] = "Abgaberoute",
-    ["Turn-in route: %d stops planned in Navegao!!."] = "Abgaberoute: %d Stopps in Navegao!! geplant.",
     ["%d selected"] = "%d ausgewählt",
-    ["no place known for the turn-in"] = "Abgabeort unbekannt",
-    ["Tick the quests to turn in: Navegao!! plans the way through all of them."] = "Hake die Quests zum Abgeben an: Navegao!! plant den Weg durch alle.",
-    ["No quests ready to turn in."] = "Keine Quests zum Abgeben bereit.",
     ["All"] = "Alle",
     ["Plan route"] = "Route planen",
     ["Navegao!! needed"] = "Navegao!! benötigt",
-    ["Install Navegao!! to plan a route through the quests you want to turn in, flights, boats and hearthstone included."] =
-        "Installiere Navegao!!, um eine Route durch die Quests zu planen, die du abgeben willst, mit Flügen, Schiffen und Ruhestein.",
     ["Press Ctrl+C to copy the address."] = "Drücke Strg+C, um die Adresse zu kopieren.",
-    ["Pick the quests to turn in and get one route through them all."] = "Wähle die Quests zum Abgeben und erhalte eine Route durch alle.",
     ["Needs Navegao!!."] = "Benötigt Navegao!!.",
+    ["Quest route"] = "Questroute",
+    ["Quest route: %d stops planned in Navegao!!."] = "Questroute: %d Stationen in Navegao!! geplant.",
+    ["no place known for the next step"] = "kein Ort für den nächsten Schritt bekannt",
+    ["Tick the quests to go to: Navegao!! plans the way through all of them."] = "Hake die Quests an, zu denen du willst: Navegao!! plant den Weg durch alle.",
+    ["No quests in the log match the filters."] = "Keine Quest im Log passt zu den Filtern.",
+    ["Install Navegao!! to plan a route through the quests you pick, flights, boats and hearthstone included."] =
+        "Installiere Navegao!!, um eine Route durch die gewählten Quests zu planen, mit Flügen, Schiffen und Ruhestein.",
+    ["Pick quests and get one route through them all: to their objectives, or to the turn-in once done."] =
+        "Wähle Quests und erhalte eine Route durch alle: zu ihren Zielen oder, wenn fertig, zur Abgabe.",
+    ["Tracked"] = "Verfolgt",
 })

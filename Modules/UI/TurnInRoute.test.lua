@@ -141,6 +141,19 @@ describe("TurnInRoute", function()
         assert.are.equal("Quest route: 2 stops planned in Navegao!!.", WowMock.chatted)
     end)
 
+    it("hands all the stops at once to a Navegao that takes them so", function()
+        withNavegao()
+        local through
+        NavegaoAPI.NavigateThrough = function(list) through = list return #list end
+        inLog(999001, true)
+        inLog(999003, true)
+        assert.are.equal(2, ns.TurnIn_Route(ns.TurnIn_List()))
+        assert.are.same({ { 1429, 0.2, 0.21, "Farmer Bob: Pest Control" }, { 1429, 0.81, 0.82, "Watcher Bo: Owl Watch" } },
+            through)
+        assert.are.equal(0, #calls) -- not a stop at a time
+        assert.is_true(calls.shown)
+    end)
+
     it("without Navegao plans nothing and the button says where to get it", function()
         inLog(999001, true)
         assert.are.equal(0, ns.TurnIn_Route(ns.TurnIn_List()))

@@ -133,6 +133,16 @@ function ns.TurnIn_Route(entries)
     if not ns.HasNavegao() then return 0 end
     local stops = ns.TurnIn_Stops(entries)
     local added = 0
+    if NavegaoAPI.NavigateThrough then
+        -- all at once: planned once, in the background (a stop at a time plans the whole route again for each)
+        local list = {}
+        for _, s in ipairs(stops) do
+            list[#list + 1] = { ns.ResolveMap(s.loc), s.loc.x / 100, s.loc.y / 100, s.title }
+        end
+        local ok, n = pcall(NavegaoAPI.NavigateThrough, list)
+        added = ok and tonumber(n) or 0
+        stops = {}
+    end
     for _, s in ipairs(stops) do
         local map = ns.ResolveMap(s.loc)
         local call = added == 0 and NavegaoAPI.NavigateTo or NavegaoAPI.AddStop

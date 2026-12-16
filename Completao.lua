@@ -71,6 +71,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
         ns.Tracker_Apply()
         C_Timer.After(1, ns.Tracker_Apply)
         ns.HookQuestieTracker()
+        ns.OpenMap_Setup()
         ns.RequestRefresh()
         if not shownWelcome then
             shownWelcome = true

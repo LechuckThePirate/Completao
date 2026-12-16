@@ -2,6 +2,7 @@
     <!-- Shared by every client: loaded once the data is in. -->
     <Script file="Modules\Graph\Graph.lua"/>
     <Script file="Modules\Map\Waypoints.lua"/>
+    <Script file="Modules\Map\OpenMapBridge.lua"/>
     <Script file="Modules\UI\Menu.lua"/>
     <Script file="Modules\UI\FilterMenu.lua"/>
     <Script file="Modules\UI\QuestPanel.lua"/>

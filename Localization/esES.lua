@@ -327,4 +327,5 @@ ns.AddLocale({ "esES", "esMX" }, {
     ["Pick quests and get one route through them all: to their objectives, or to the turn-in once done."] =
         "Elige quests y consigue una sola ruta por todas: a sus objetivos, o a la entrega cuando estén completas.",
     ["Tracked"] = "Seguida",
+    ["open Completao!!'s window"] = "abrir la ventana de Completao!!",
 })

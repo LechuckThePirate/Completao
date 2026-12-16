@@ -40,8 +40,7 @@ Addon files live at the repo root and are packaged as the folder `Completao` (`.
 ## Commands (PowerShell, repo root)
 
 ```powershell
-lua test/busted.lua                                  # all tests, no busted install needed (Lua 5.1+)
-lua test/busted.lua (git ls-files '*.test.lua')      # same, but ignores tests inside nested .claude\worktrees (use on master)
+lua test/busted.lua                                  # all tests, no busted install needed (Lua 5.1+; skips .claude\worktrees)
 luacheck Completao.lua Localization Modules Data/Forever/Dungeons.lua Data/Forever/Raids.lua Data/Forever/Overrides.lua test setupTests.lua   # if installed
 node tools/questie_gen.mjs [--flavor vanilla|tbc]    # regenerate Data/Forever/Generated (or Vanilla, TBC) from Questie's data (QUESTIEDB_TOC = the .toc)
 node tools/cmangos_rewards.mjs --flavor vanilla|tbc <dump.sql>   # regenerate the rewards from the gunzipped dump in Full_DB of cmangos/classic-db or tbc-db (QUESTIEDB_TOC = the .toc)

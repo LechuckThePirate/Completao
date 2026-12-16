@@ -306,4 +306,20 @@ ns.AddLocale({ "ptBR" }, {
     ["Distance units: %s"] = "Unidades de distância: %s",
     ["Expand all"] = "Expandir tudo",
     ["Collapse all"] = "Recolher tudo",
+    ["%d selected"] = "%d selecionadas",
+    ["All"] = "Todas",
+    ["Plan route"] = "Planejar rota",
+    ["Navegao!! needed"] = "Navegao!! necessário",
+    ["Press Ctrl+C to copy the address."] = "Pressione Ctrl+C para copiar o endereço.",
+    ["Needs Navegao!!."] = "Requer Navegao!!.",
+    ["Quest route"] = "Rota de missões",
+    ["Quest route: %d stops planned in Navegao!!."] = "Rota de missões: %d paradas planejadas no Navegao!!.",
+    ["no place known for the next step"] = "nenhum lugar conhecido para o próximo passo",
+    ["Tick the quests to go to: Navegao!! plans the way through all of them."] = "Marque as missões para onde ir: o Navegao!! planeja o caminho por todas.",
+    ["No quests in the log match the filters."] = "Nenhuma missão do registro corresponde aos filtros.",
+    ["Install Navegao!! to plan a route through the quests you pick, flights, boats and hearthstone included."] =
+        "Instale o Navegao!! para planejar uma rota pelas missões escolhidas, com voos, barcos e pedra de regresso.",
+    ["Pick quests and get one route through them all: to their objectives, or to the turn-in once done."] =
+        "Escolha missões e obtenha uma só rota: para os objetivos, ou para a entrega quando concluídas.",
+    ["Tracked"] = "Acompanhada",
 })

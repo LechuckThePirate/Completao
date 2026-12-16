@@ -307,4 +307,20 @@ ns.AddLocale({ "deDE" }, {
     ["Distance units: %s"] = "Entfernungseinheit: %s",
     ["Expand all"] = "Alle aufklappen",
     ["Collapse all"] = "Alle zuklappen",
+    ["%d selected"] = "%d ausgewählt",
+    ["All"] = "Alle",
+    ["Plan route"] = "Route planen",
+    ["Navegao!! needed"] = "Navegao!! benötigt",
+    ["Press Ctrl+C to copy the address."] = "Drücke Strg+C, um die Adresse zu kopieren.",
+    ["Needs Navegao!!."] = "Benötigt Navegao!!.",
+    ["Quest route"] = "Questroute",
+    ["Quest route: %d stops planned in Navegao!!."] = "Questroute: %d Stationen in Navegao!! geplant.",
+    ["no place known for the next step"] = "kein Ort für den nächsten Schritt bekannt",
+    ["Tick the quests to go to: Navegao!! plans the way through all of them."] = "Hake die Quests an, zu denen du willst: Navegao!! plant den Weg durch alle.",
+    ["No quests in the log match the filters."] = "Keine Quest im Log passt zu den Filtern.",
+    ["Install Navegao!! to plan a route through the quests you pick, flights, boats and hearthstone included."] =
+        "Installiere Navegao!!, um eine Route durch die gewählten Quests zu planen, mit Flügen, Schiffen und Ruhestein.",
+    ["Pick quests and get one route through them all: to their objectives, or to the turn-in once done."] =
+        "Wähle Quests und erhalte eine Route durch alle: zu ihren Zielen oder, wenn fertig, zur Abgabe.",
+    ["Tracked"] = "Verfolgt",
 })

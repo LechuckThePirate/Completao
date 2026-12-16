@@ -318,6 +318,18 @@ local function create()
     auto:SetScript("OnLeave", GameTooltip_Hide)
     frame.auto = auto
 
+    -- and the turn-in route: pick the quests to hand in, Navegao plans the way (TurnInRoute.lua)
+    local turnIn = CreateFrame("Button", nil, frame)
+    turnIn:SetSize(LOCK_SIZE - 2, LOCK_SIZE - 2)
+    turnIn:SetPoint("LEFT", auto, "RIGHT", 3, 0)
+    turnIn:SetNormalTexture(ns.ROUTE_ICON)
+    turnIn:GetNormalTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    turnIn:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    turnIn:SetScript("OnClick", function() ns.TurnIn_Open() end)
+    turnIn:SetScript("OnEnter", function(self) ns.TurnIn_Tooltip(self, "ANCHOR_RIGHT") end)
+    turnIn:SetScript("OnLeave", GameTooltip_Hide)
+    frame.turnIn = turnIn
+
     -- the direction to the step the waypoint is on, and how far it is, at the right of the title
     frame.arrow = frame:CreateTexture(nil, "OVERLAY")
     frame.arrow:SetSize(28, 28)
@@ -331,7 +343,7 @@ local function create()
 
     -- the title bar fades in with the mouse over the window (or over the bar itself) and out when it leaves; the
     -- arrow turns with the player
-    frame.chrome = { frame.bar, frame.barText, close, lock, auto }
+    frame.chrome = { frame.bar, frame.barText, close, lock, auto, turnIn }
     local chromeAlpha, sinceArrow = 0, 0
     for _, part in ipairs(frame.chrome) do part:SetAlpha(0) end
     frame:SetScript("OnUpdate", function(self, elapsed)

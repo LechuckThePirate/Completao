@@ -152,6 +152,7 @@ function frameMethods:GetNormalTexture() self._normal = self._normal or WowMock.
 function frameMethods:GetHighlightTexture() self._highlight = self._highlight or WowMock.NewFrame("Texture", nil, self); return self._highlight end
 function frameMethods:GetThumbTexture() self._thumb = self._thumb or WowMock.NewFrame("Texture", nil, self); return self._thumb end
 function frameMethods:Click(...) fire(self, "OnClick", ...) end
+function frameMethods:HighlightText() self._highlighted = true end
 function frameMethods:GetObjectType() return self._kind end
 
 local function methodFor(self, k)

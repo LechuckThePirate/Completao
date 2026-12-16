@@ -3,6 +3,7 @@
 ## Unreleased
 
 - New: quest route. A button (a map) in the focus window's title bar and in the main window's header lists the quests in your log, nearest first, each with where to go next: its nearest objective left, or the turn-in once it is done. Filters keep only the tracked quests, only the completed ones, or both. Tick the ones you want and Navegao!! plans one route through them all, flights, boats and hearthstone included (quests turned in to the same NPC are one stop). Without Navegao!! the button tells you where to get it.
+- Fixed: the Feast of Winter Veil never showed in the Events section: its quests were filed, with those of Hallow's End, Love is in the Air and the Harvest Festival, under one "Seasonal" entry. Each of those holidays now has an entry of its own, with its name.
 
 ## 2.4.1
 

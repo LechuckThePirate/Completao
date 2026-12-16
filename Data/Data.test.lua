@@ -145,11 +145,27 @@ for _, flavor in ipairs(FLAVORS) do
         end) end
 
         it("the events and miscellaneous entries exist and have quests", function()
-            for _, id in ipairs({ "lunar", "darkmoon", "seasonal", "aq_war", "invasion" }) do
+            for _, id in ipairs({ "lunar", "darkmoon", "winterveil", "hallowsend", "loveair", "harvest", "aq_war", "invasion" }) do
                 assert.are.equal("events", ns.entries[id].category, id)
                 assert.is_true(#ns.entries[id].quests > 0, id)
             end
             assert.are.equal("misc", ns.entries.reputation.category)
+        end)
+
+        -- Questie files them all under one catch-all "Seasonal" sort: each holiday gets its own entry instead
+        it("each holiday has an entry of its own, with its quests, and none is left in a catch-all one", function()
+            local function has(entry, id)
+                for _, q in ipairs(ns.entries[entry].quests) do
+                    if q.id == id then return true end
+                end
+                return false
+            end
+            for entry, ids in pairs({ winterveil = { 7061, 7063, 6964, 8827, 8828 }, hallowsend = { 1657, 8311 },
+                    loveair = { 8897, 9029 }, harvest = { 8149, 8150 } }) do
+                for _, id in ipairs(ids) do assert.is_true(has(entry, id), entry .. " " .. id) end
+            end
+            assert.are.equal("Feast of Winter Veil", ns.entries.winterveil.name)
+            assert.is_nil(ns.entries.seasonal)
         end)
 
         if flavor.id == "forever" then it("the books have an entry of their own, with the library quests no zone files", function()

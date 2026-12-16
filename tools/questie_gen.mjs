@@ -84,6 +84,10 @@ const RACES = FLAVOR.races;
 const SORT_ENTRIES = [
     { sort: -365, id: "aq_war", name: "Ahn'Qiraj War Effort", category: "events" },
     { sort: -22, id: "seasonal", name: "Seasonal", category: "events" },
+    { sort: -404, id: "winterveil", name: "Feast of Winter Veil", category: "events" },
+    { sort: -21, id: "hallowsend", name: "Hallow's End", category: "events" },
+    { sort: -376, id: "loveair", name: "Love is in the Air", category: "events" },
+    { sort: -402, id: "harvest", name: "Harvest Festival", category: "events" },
     { sort: -366, id: "lunar", name: "Lunar Festival", category: "events" },
     { sort: -364, id: "darkmoon", name: "Darkmoon Faire", category: "events" },
     { sort: -369, id: "midsummer", name: "Midsummer Fire Festival", category: "events" },
@@ -94,6 +98,29 @@ const SORT_ENTRIES = [
     { sort: -1, id: "epic", name: "Epic", category: "misc" },
     ...(FLAVOR.sorts ?? []),
 ];
+// Questie files the quests of most holidays under the catch-all "Seasonal" sort, so they would all share one entry
+// and no holiday would show by its name in the Events section. These go to their holiday's own sort (QuestieDB's
+// enum of holiday sorts, which its data does not use yet); [a, b] is a range of ids. Any other quest stays in "Seasonal".
+const SEASONAL = -22;
+const HOLIDAY_QUESTS = {
+    [-404]: [6961, 6962, 6963, 6964, 6983, 6984, 7021, 7022, 7023, 7024, 7025, 7042, 7043, 7045, 7061, 7062, 7063,
+        8744, 8746, 8762, 8763, 8767, 8768, 8769, 8788, 8799, 8803, 8827, 8828, 8860, 8861, 11528,
+        79482, 79483, 79492, 79495, 79637],
+    [-21]: [1657, 1658, 8311, 8312, 8322, [8353, 8360], 8373, 8409, 11131, 11135, 11219, 11220, 11242, 11356, 11357,
+        11360, 11361, 11392, 11401, [11403, 11405], 11439, 11440, 11449, 11450, 12133, 12135, 12139, 12155, 12286,
+        [12331, 12409]],
+    [-376]: [[8897, 8904], [8979, 8984], 8993, [9024, 9029], 11558],
+    [-402]: [8149, 8150],
+    [-369]: [11691, 11696, 11937, 11972, 11976],
+};
+const HOLIDAY_OF = new Map();
+for (const [sort, ids] of Object.entries(HOLIDAY_QUESTS)) {
+    for (const r of ids) {
+        const [a, b] = Array.isArray(r) ? r : [r, r];
+        for (let id = a; id <= b; id++) HOLIDAY_OF.set(id, Number(sort));
+    }
+}
+const sortOf = (id, q) => (q[17] === SEASONAL && HOLIDAY_OF.get(id)) || q[17];
 const UP_HOPS = 6 * 2, DOWN_HOPS = 3;
 const MAX_SOURCES = 40, MAX_STEPS = 6, MAX_MOBS = 4;
 const { alliance: ALLIANCE, horde: HORDE, all: ALL_RACES, bits: RACE_BITS } = FLAVOR.raceMasks;
@@ -589,7 +616,7 @@ for (const [id, q] of quests) {
 const BOOKS_OVER_SORT = -284;
 const placed = new Set(instanceQuests);
 for (const map of [zoneSet, classSet, profSet]) for (const set of map.values()) for (const id of set) placed.add(id);
-for (const [id, q] of quests) if (q[17] !== BOOKS_OVER_SORT && SORT_ENTRIES.some((e) => e.sort === q[17])) placed.add(id);
+for (const [id, q] of quests) if (q[17] !== BOOKS_OVER_SORT && SORT_ENTRIES.some((e) => e.sort === sortOf(id, q))) placed.add(id);
 const isBook = (q) => group(q[2], 1).length > 0 && group(q[2], 2).length > 0 && group(q[3], 1).length > 0;
 const bookNpcs = new Set();
 for (const [id, q] of quests) if (!placed.has(id) && isBook(q)) for (const n of group(q[2], 1)) bookNpcs.add(n);
@@ -672,7 +699,7 @@ write("Races.lua", rout);
 const eout = [...HEADER];
 let totalE = 0;
 for (const e of SORT_ENTRIES) {
-    const set = new Set([...quests].filter(([id, q]) => q[17] === e.sort && !bookSet.has(id)).map(([id]) => id));
+    const set = new Set([...quests].filter(([id, q]) => sortOf(id, q) === e.sort && !bookSet.has(id)).map(([id]) => id));
     if (!set.size) continue;
     totalE += emitEntry(eout, e.id, `ns.RegisterEntry({ id = ${lua(e.id)}, name = ${lua(e.name)}, category = ${lua(e.category)} })`, set);
 }

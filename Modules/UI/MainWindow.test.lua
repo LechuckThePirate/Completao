@@ -133,6 +133,18 @@ describe("MainWindow", function()
             assert.is_not_nil(listed("dungeons"))
         end)
 
+        -- its quests used to sit in a catch-all "Seasonal" entry, so the event never showed by its name
+        it("the Events section lists the Feast of Winter Veil, also when only entries with work left are listed", function()
+            ns.char.hideDone = true
+            ns.UI_SetSearchMode(true, "log")
+            header("events"):Click()
+            ns.UI_Refresh()
+            local button = entryButton("winterveil")
+            assert.is_not_nil(button)
+            assert.is_true(button:IsShown())
+            assert.are.equal("Feast of Winter Veil", button.name._text)
+        end)
+
         it("the entry you are looking at stays until you leave it", function()
             finish(ns.entries.vc)
             ns.char.hideDone = true

@@ -24,7 +24,7 @@ ns.PatchQuest(94340, { steps = { { name = "Truesilver Transformer", area = 1583,
 ns.PatchQuest(95195, { steps = { { name = "Bloodied Insignia", area = 16611, mobs = { "Fallen Berserker", "Fallen Necromancer", "Flesh Golem", "Ghoul" } } } })
 ns.PatchQuest(95216, { steps = { { name = "Highly Toxic Strain", area = 16611, mobs = { "Witherfang" } } } })
 ns.PatchQuest(95250, { steps = { { name = "Head of the Baron", area = 16611, mobs = { "The Baron" } } } })
-ns.PatchQuest(95646, { steps = { { name = "Horrible Rootcore", area = 11, x = 49.3, y = 60.3, mobs = { "Highland Horror" } } } })
+ns.PatchQuest(95646, { steps = { { name = "Horrible Rootcore", area = 11, x = 49.4, y = 60.0, mobs = { "Highland Horror" } } } })
 ns.PatchQuest(95647, { steps = { { name = "Ardin Grassman", area = 16732 } } })
 ns.PatchQuest(95664, { steps = { { name = "Titan Relic", area = 16732, mobs = { "Relic Guardian" } } } })
 ns.PatchQuest(95682, { steps = { { name = "Dragonmaw Saboteur", area = 16732 }, { name = "Dragonmaw Warder", area = 16732 }, { name = "Dragonmaw Dispatch", area = 16732, mobs = { "Dragonmaw Thaumaturgist" } } } })

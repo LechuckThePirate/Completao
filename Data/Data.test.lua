@@ -212,10 +212,20 @@ for _, flavor in ipairs(FLAVORS) do
             assert.are.equal("z616", entriesOf(90487))  -- Ancient Allies, Mount Hyjal
             assert.are.equal("z16591", entriesOf(94961)) -- Biting the Hand, Riverglades
             assert.are.equal("z36", entriesOf(96603))   -- Unstable Magic: its area has no zone, its giver is in Alterac
-            -- a subzone with no parent listed goes to the zone whose map it is on (The Shaper's Terrace, Un'Goro)
-            assert.are.equal("z490", entriesOf(95790))  -- Digestible Research
             -- one the new quests file already puts in an entry stays only there
             assert.are.equal("p_crafting", entriesOf(94004)) -- Craftsman's Writ: Elixir of Ogre's Strength
+        end) end
+
+        -- the database files the quests of Forever's new dungeons under the dungeon; the City of Dalaran is also
+        -- a city, whose own quests (above the dungeon's levels) stay in Alterac
+        if flavor.id == "forever" then it("the new dungeons of Forever have their quests", function()
+            for _, id in ipairs({ "dc", "kds", "alc", "bmh", "sht" }) do
+                assert.is_true(#ns.entries[id].quests >= 5, id)
+            end
+            assert.are.equal("sht", entriesOf(95790))  -- Digestible Research, The Shaper's Terrace
+            assert.are.equal("dc", entriesOf(95775))   -- The Drowned City
+            assert.are.equal("z36", entriesOf(96603))  -- Unstable Magic: level 60, given in the City of Dalaran
+            for _, q in ipairs(ns.entries.dal.quests) do assert.is_true(q.level <= 35, q.name) end
         end) end
 
         it("raid quests are marked as done inside their raid", function()

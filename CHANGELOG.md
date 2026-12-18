@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New: on WoW Forever, the new dungeons have their quests: The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold and Shaper's Terrace, about 100 quests, around 50 of them shown nowhere before. The City of Dalaran keeps its dungeon quests; the city's own quests (Unstable Magic and the like) stay in Alterac Mountains. The entrances of all nine new dungeons are marked at their spot, not just their zone.
+- Fixed: a reward of a fraction of reputation (37.5 with a racial bonus) is shown rounded.
+
 ## 2.5.0
 
 - New: works with OpenMap. On its seamless map the marker on the world map shows wherever the spot is in view, not only when the map underneath is the quest's zone, and Completao!! has a button in OpenMap's menu and tray: a click switches the marker on or off, a right-click opens Completao!!'s window.

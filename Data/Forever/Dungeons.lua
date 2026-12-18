@@ -1,7 +1,8 @@
 local _, ns = ...
 
 -- The 9 new dungeons of Forever (new = true; levels from classicwow.gg/forever/dungeons, other sites disagree on some).
--- Quests are empty on purpose: no IDs are invented. They are filled with verified data. The names are translated in
+-- Quests are empty on purpose: no IDs are invented. The generated files fill them (tools/questie_gen.mjs maps each
+-- to its area in the quest database). The names are translated in
 -- Localization/ by their English name (the instances are new). The classic dungeons are in Data/Classic/Dungeons.lua.
 local dungeons = {
     { id = "hot",  name = "The Hall of Thanes",       minLevel = 13, maxLevel = 18, new = true },

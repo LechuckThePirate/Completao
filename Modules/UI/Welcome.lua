@@ -12,12 +12,10 @@ local ISSUES_URL = "https://github.com/LechuckThePirate/Completao/issues"
 -- Mirrors the latest entry in CHANGELOG.md -- update this alongside it (and the version bump) on every
 -- release; shown as-is, scrollable, in the window below.
 local LATEST_CHANGELOG_TEXT = table.concat({
-    "- New: quest route. A button with a map, in the focus window's title bar and in the main window's header, " ..
-        "lists your quests (filter them to the tracked or the completed ones), and Plan route takes you through the ones " ..
-        "you pick, with Navegao!!.",
-    "- New: works with OpenMap. On its seamless map the marker shows wherever the spot is in view, and Completao!! " ..
-        "has a button in OpenMap's menu: a click switches the marker on or off, a right-click opens this window.",
-    "- Fixed: the Feast of Winter Veil now shows in the Events section.",
+    "- New: the new dungeons of WoW Forever have their quests: The Drowned City, Krol'dok Stronghold, Alcaz Prison, " ..
+        "Blackmaw Hold and Shaper's Terrace, about 100 quests. The City of Dalaran's own quests stay in Alterac Mountains, " ..
+        "and the entrances of all nine new dungeons are marked at their spot.",
+    "- Fixed: a reward of a fraction of reputation is shown rounded.",
 }, "\n")
 
 -- The other addons of the same author, shown with their links.

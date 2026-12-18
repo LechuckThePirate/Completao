@@ -33,6 +33,12 @@ const CLASSIC_MASKS = { all: 255, alliance: 77, horde: 178, bits: 8 };
 const FLAVORS = {
     forever: { name: "Forever", zones: ["support", "Forever", "Zones"], overrides: "Data/Forever/Overrides.lua",
         maps: [[1411, 1459], [2480, 9999]], races: CLASSIC_RACES, raceMasks: CLASSIC_MASKS, zonelessByNpc: true,
+        // its new dungeons (Data/Forever/Dungeons.lua)
+        instances: { hot: 16919, rol: 16611, exw: 16732, dal: 16544, dc: 16550, kds: 16842, alc: 16620, bmh: 16554, sht: 16667 },
+        // instances that are also a city: Questie files there the quests of the city's own NPCs too (Unstable
+        // Magic, level 60, in the City of Dalaran, a dungeon of levels 28-33). Those above the dungeon's levels
+        // are the city's and go to its zone.
+        cities: { 16544: { zone: 36, maxLevel: 35 } },
         stepsFor: ["Forever.lua", "ForeverNew.lua"] },
     vanilla: { name: "Vanilla", zones: ["support", "Zones"], overrides: "Data/Classic/Overrides.lua",
         maps: [[1411, 1459]], races: CLASSIC_RACES, raceMasks: CLASSIC_MASKS },
@@ -204,8 +210,11 @@ function npcInstance(npcId) {
     }
     return inst;
 }
+// the zone of a quest of a city that is also an instance (FLAVOR.cities), or null if it is the instance's
+const cityZone = (q) => { const c = FLAVOR.cities?.[q[17]]; return c && q[5] > c.maxLevel ? c.zone : null; };
 function instancesOf(q) {
     const found = new Set();
+    if (cityZone(q)) return found;
     const add = (d) => { if (d) found.add(d); };
     add(areaOf.get(q[17]));
     for (const id of group(q[2], 1)) add(npcInstance(id));
@@ -605,6 +614,7 @@ for (const [id, q] of quests) {
     if (skill) put(profSet, skill, id);
     const cls = CLASS_SORT[z] ?? CLASS_MASK[classMask(id) ?? 0];
     if (cls) put(classSet, cls, id);
+    else if (cityZone(q)) put(zoneSet, cityZone(q), id);
     else if (z > 0 && zoneOfArea(z)) put(zoneSet, zoneOfArea(z), id);
 }
 

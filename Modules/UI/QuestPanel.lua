@@ -240,7 +240,8 @@ local function buildRewards(q)
     local xp = ns.QuestXP(q.id)
     lines[#lines + 1] = L["Experience: %s"]:format(BreakUpLargeNumbers and BreakUpLargeNumbers(xp) or xp)
     for _, rep in ipairs(r.rep or {}) do
-        lines[#lines + 1] = L["Reputation: %s"]:format(("%+d %s"):format(rep[2], factionName(rep[1])))
+        -- the data has fractions (37.5 with a racial bonus): %d errors on them past Lua 5.1
+        lines[#lines + 1] = L["Reputation: %s"]:format(("%+d %s"):format(math.floor(rep[2] + 0.5), factionName(rep[1])))
     end
     rows[#rows + 1] = { text = table.concat(lines, "\n") }
     return rows

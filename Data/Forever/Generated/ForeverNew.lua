@@ -189,16 +189,8 @@ ns.AddQuests("reputation", {
     { id = 93862, name = "Crate Return", level = 60, minLevel = 1 },
 })
 
-ns.AddQuests("seasonal", {
-    { id = 99145, name = "A Winter Veil Gift", level = 1, minLevel = 1 },
-})
-
 ns.AddQuests("z10", {
     { id = 98447, name = "The Valor Family", level = 27, minLevel = 18, steps = { { name = "Ol' Sandy", area = 10, x = 17.7, y = 53.6 } }, objective = "Find the cause of the Valor family ghosts in Raven Hill for Sirra Von'Indi in Darkshire.", desc = "Despite you putting down the Valor family ghosts, the reports of attacks have not ceased. It was a good gamble, but perhaps we did not settle their unfinished business after all.\n\nFrom my research, it sounds like this family all went missing at the same time. Whatever trauma caused their spirits to be chained to this realm must have happened all at once.\n\nOur only clue is where you found the book. Return to Raven Hill and see what you can find. Maybe bringing their weapons will spark something." },
-})
-
-ns.AddQuests("z11", {
-    { id = 98208, name = "Bloom of the Heavens", level = 29, minLevel = 22, faction = "Alliance", objective = "Recover Nord'el for Sylessa Duskwhisper in Menethil Harbor.", desc = "I came to Menethil Harbor from Auberdine, from the great tree Teldrassil, to recover a bloom of great import to my people.\n\nMy people's ship the Flying Osprey crashed here many moons ago, joined with the Kul Tiran Third Fleet. Among its cargo was the flower known as Nord'el--Bloom of the Heavens in your tongue--bloomed under a full moon at the peak of Mount Hyjal, our former home.\n\nPlease help me retrieve it! The wreckage is just south of the city, but it is inhabited by fierce murloc raiders!" },
 })
 
 ns.AddQuests("z141", {
@@ -210,10 +202,6 @@ ns.AddQuests("z16593", {
     { id = 94898, name = "Violent Winds (Temp Disabled)", level = 11, minLevel = 8, steps = { { name = "Wind Hollow", area = 16593, x = 57.9, y = 32.1 } }, objective = "Slay 10 Wind Hollows.", desc = "When our home started to fall into the sky that fateful night, its as if the elements themselves were waiting to consume us. Wind spirits began appearing as we were fleeing, and to our dismay they began attacking the fleeing survivors.\n\nWe lost many villagers to the sky, but even more to the relentless anger of those wind spirits. I don't know if it was our village falling into the sky, but they are extremely dangerous.\n\nIf you are able, please put them to rest." },
     { id = 94901, name = "Hopping Helpers", level = 11, minLevel = 8, objective = "Collect $1oa Gustjumper frogs.", desc = "[PH] Collect frogs" },
     { id = 94902, name = "Valanaar Vintages", level = 11, minLevel = 8, objective = "Collect $1oa grapes.", desc = "[PH] Collect grapes from the vineyard" },
-})
-
-ns.AddQuests("z215", {
-    { id = 96774, name = "Ancient Gurubashi Idol", level = 40, minLevel = 30, faction = "Horde", giver = "Mazu'kon", start = { npc = "Mazu'kon", area = 215, x = 34.1, y = 30.4 }, objective = "Recover an Ancient Gurubashi Idol from the Drowned City.", desc = "The ancient Gurubashi of Stranglethorn Vale were da masters of dark blood magics. Rumors be they'd use pure truesilver idols to channel that bad bad voodoo.\n\nOl' Mazu'kon would love to get his hands on one of those idols... for academics ya see. How 'bout you gather some friends and do a bit of smash and grab on that drowned city stickin' out the ocean off the coast of Stranglethorn? Kill the most impressive lookin' priest ya can find in there, and they sure to have what I be lookin' for." },
 })
 
 ns.AddQuests("z44", {

@@ -138,6 +138,13 @@ SlashCmdList.COMPLETAO = function(msg)
         local percent = tonumber(msg:match("^fade%s+(%d+)"))
         if percent then ns.char.fadeAlpha = math.max(0.1, math.min(1, percent / 100)) end
         ns.Print(ns.L["Opacity while moving: %d%%"]:format(math.floor((ns.char.fadeAlpha or 0.5) * 100 + 0.5)))
+    elseif msg:match("^check") then
+        local id = tonumber(msg:match("^check%s+(%d+)"))
+        if id and id > 0 then
+            ns.QuestOfferPreview_Show(id, false)
+        else
+            ns.Print(ns.L["Usage: /completao check <questID>"])
+        end
     elseif msg == "" then
         ns.UI_Toggle()
     else

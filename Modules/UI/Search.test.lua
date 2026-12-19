@@ -621,6 +621,28 @@ describe("Search", function()
             ns.flavor = nil
         end)
 
+        it("the focused quest's row has the focus mark before its status icon and a gold wash; the others don't", function()
+            ns.UI_SetSearchMode(true, "log")
+            local function rowOf(id)
+                for _, r in ipairs(ShownRows()) do if r.quest.id == id then return r end end
+            end
+            local realFocus = ns.Focus_Quest
+            local focused = 999999
+            ns.Focus_Quest = function() return focused end
+            ns.Search_Redraw()
+            local row = rowOf(999999)
+            assert.is_true(row.focusMark:IsShown())
+            assert.are.same({ ns.Theme.rgba("gold", 0.16) }, { row:GetBackdropColor() })
+            for _, r in ipairs(ShownRows()) do
+                if r ~= row then assert.is_false(r.focusMark:IsShown()) end
+            end
+            focused = nil
+            ns.Search_Redraw()
+            assert.is_false(row.focusMark:IsShown())
+            assert.are_not.same({ ns.Theme.rgba("gold", 0.16) }, { row:GetBackdropColor() })
+            ns.Focus_Quest = realFocus
+        end)
+
         it("the search table shows each result's status too", function()
             ns.UI_SetSearchMode(true, "search")
             assert.is_true(ShownRows()[1].status:IsShown())

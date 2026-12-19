@@ -19,6 +19,7 @@ local MAX_ROWS = 300
 -- narrows, fewer reward icons, no rewards, no money, no XP, no "Where", and last no distance. A dropped column is
 -- hidden, header and rows alike (a width of 0).
 local STATUS_W = 20 -- the quest's status icon before its title
+local FOCUS_W = 14 -- before it, the focused quest's mark (the Focus button's medallion)
 local cols = { width = 0 }
 local function computeColumns(width, status)
     if cols.width == width and cols.status == status then return false end
@@ -342,6 +343,13 @@ local function getRow(i)
     row:GetHighlightTexture():SetVertexColor(1, 1, 1, 0.06)
     row.status = row:CreateTexture(nil, "ARTWORK")
     row.status:SetSize(STATUS_W - 4, STATUS_W - 4)
+    -- the quest in the focus window (FocusWindow.lua): the Focus button's medallion before its status icon, and the
+    -- row washed in gold, so it stands out in the table
+    row.focusMark = row:CreateTexture(nil, "OVERLAY")
+    row.focusMark:SetSize(FOCUS_W, FOCUS_W)
+    row.focusMark:SetPoint("LEFT", row, "LEFT", 2, 0)
+    T.SetActionIcon(row.focusMark, "focus")
+    row.focusMark:Hide()
     row.name = T.Text(row, "quest")
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)
@@ -443,7 +451,7 @@ local function placeRow(row)
     row.name:SetWidth(cols.name)
     if row.status then
         row.status:ClearAllPoints()
-        row.status:SetPoint("LEFT", row, "LEFT", 4, 0)
+        row.status:SetPoint("LEFT", row, "LEFT", 4 + FOCUS_W, 0)
     end
     row.level:ClearAllPoints()
     row.level:SetPoint("LEFT", row, "LEFT", cols.levelX, 0)
@@ -770,9 +778,15 @@ local function fillRow(row, i, y, focusTag)
     row:ClearAllPoints()
     row:SetPoint("TOPLEFT", 0, -y)
     row:SetPoint("RIGHT", panel.content, "RIGHT", 0, 0)
-    -- zebra: card and obsidian, by turns
-    -- zebra, translucent enough for the sigil behind to show through
-    row:SetBackdropColor(T.rgba(i % 2 == 0 and "card" or "obsidian", i % 2 == 0 and 0.72 or 0.5))
+    -- zebra: card and obsidian, by turns, translucent enough for the sigil behind to show through; the focused
+    -- quest's row washed in gold
+    local focused = ns.Focus_Quest ~= nil and ns.Focus_Quest() == q.id
+    row.focusMark:SetShown(focused)
+    if focused then
+        row:SetBackdropColor(T.rgba("gold", 0.16))
+    else
+        row:SetBackdropColor(T.rgba(i % 2 == 0 and "card" or "obsidian", i % 2 == 0 and 0.72 or 0.5))
+    end
     -- the quest whose step has the waypoint: gold border
     if focusTag and focusTag:find(q.id .. ":", 1, true) == 1 then
         row:SetBackdropBorderColor(T.rgba("gold"))
@@ -836,7 +850,7 @@ function draw()
     local width = panel.scroll:GetWidth()
     if width and width > 0 then
         panel.content:SetWidth(width)
-        if computeColumns(width, STATUS_W) then
+        if computeColumns(width, STATUS_W + FOCUS_W) then
             placeRow(panel.head)
             for _, row in ipairs(rows) do row.placedFor = nil end
         end
@@ -1150,6 +1164,11 @@ end
 
 function ns.Search_Refresh()
     requestRefresh()
+end
+
+-- The same quests painted again (the focused quest changed: its mark moves)
+function ns.Search_Redraw()
+    if panel and panel:IsShown() and found then draw() end
 end
 
 -- The filters changed (in any view's menu): the form's line may have changed, and the table is worked out again.

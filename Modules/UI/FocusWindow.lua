@@ -1105,6 +1105,7 @@ function ns.Focus_Set(id, auto)
         held = id
     end
     ns.Focus_Refresh(true)
+    if ns.Search_Redraw then ns.Search_Redraw() end -- the table's focus mark
     return true
 end
 
@@ -1118,6 +1119,7 @@ function ns.Focus_Clear(keep)
     idle = keep and true or false
     suspended = not keep
     ns.Focus_Refresh()
+    if ns.Search_Redraw then ns.Search_Redraw() end
 end
 
 function ns.Focus_Toggle(id)

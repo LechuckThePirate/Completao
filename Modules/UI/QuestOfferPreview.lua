@@ -18,21 +18,24 @@ local SCROLL_PAD_BOTTOM = 6
 local SCROLL_HINT_H = 14
 local MAX_NOTABLE_ITEMS = 3
 
-local QUALITY_COLORS = {
-    [0] = "9d9d9d",
-    [1] = "ffffff",
-    [2] = "1eff00",
-    [3] = "0070dd",
-    [4] = "a335ee",
-    [5] = "ff8000",
-}
-
 local IMPORTANT_CATS = {
     dungeons = "Dungeon",
     raids = "Raid",
     classes = "Class",
     battlegrounds = "Battleground",
 }
+
+local function qualityHex(quality)
+    local qc = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+    if qc then
+        if qc.hex then return qc.hex:gsub("^|cff", "") end
+        if qc.r then
+            return ("%02x%02x%02x"):format(
+                math.floor(qc.r * 255 + 0.5), math.floor(qc.g * 255 + 0.5), math.floor(qc.b * 255 + 0.5))
+        end
+    end
+    return "ffffff"
+end
 
 local function getItemInfo(id)
     local f = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -63,8 +66,7 @@ local function sortedKeys(tbl)
 end
 
 local function questVisibleForPlayer(q)
-    if not q then return false end
-    return ns.QuestVisible and ns.QuestVisible(q, nil) or not q.hidden
+    return q ~= nil and ns.QuestVisible(q)
 end
 
 -- Lazily built global indices (static after addon load):
@@ -93,45 +95,30 @@ local function ensureGraphIndex()
     end
 end
 
--- Keeps one representative (highest XP, tie-broken by lowest id) per mutually exclusive group
--- so branching exclusive paths are not double-counted.
+-- Greedy deduplication across mutually exclusive quests (q.exclusiveTo): sort by highest XP
+-- (tie-broken by lowest id) and skip any quest excluded by one already kept.
 local function collapseExclusive(questDefs)
     if #questDefs <= 1 then return questDefs end
-    local byId, excl = {}, {}
-    for _, q in ipairs(questDefs) do byId[q.id] = q end
-    for _, q in ipairs(questDefs) do
-        for _, otherId in ipairs(q.exclusiveTo or {}) do
-            if byId[otherId] then
-                excl[q.id] = excl[q.id] or {}; excl[q.id][otherId] = true
-                excl[otherId] = excl[otherId] or {}; excl[otherId][q.id] = true
+    local sorted = {}
+    for i, q in ipairs(questDefs) do sorted[i] = q end
+    table.sort(sorted, function(a, b)
+        local xa, xb = ns.QuestXP(a.id), ns.QuestXP(b.id)
+        if xa ~= xb then return xa > xb end
+        return a.id < b.id
+    end)
+
+    local kept, excluded, keptIds = {}, {}, {}
+    for _, q in ipairs(sorted) do
+        local blocked = excluded[q.id]
+        if not blocked then
+            for _, otherId in ipairs(q.exclusiveTo or {}) do
+                if keptIds[otherId] then blocked = true; break end
             end
         end
-    end
-
-    local kept, visited = {}, {}
-    for _, q in ipairs(questDefs) do
-        if not visited[q.id] then
-            visited[q.id] = true
-            if not excl[q.id] then
-                kept[#kept + 1] = q
-            else
-                local best, bestXP = q, ns.QuestXP(q.id)
-                local queue, head = { q.id }, 1
-                while queue[head] do
-                    local cur = queue[head]; head = head + 1
-                    for nid in pairs(excl[cur] or {}) do
-                        if not visited[nid] then
-                            visited[nid] = true
-                            queue[#queue + 1] = nid
-                            local nxp = ns.QuestXP(nid)
-                            if nxp > bestXP or (nxp == bestXP and nid < best.id) then
-                                best, bestXP = byId[nid], nxp
-                            end
-                        end
-                    end
-                end
-                kept[#kept + 1] = best
-            end
+        if not blocked then
+            kept[#kept + 1] = q
+            keptIds[q.id] = true
+            for _, otherId in ipairs(q.exclusiveTo or {}) do excluded[otherId] = true end
         end
     end
     return kept
@@ -163,8 +150,11 @@ local function recordQuestMeta(q, catsOut, namesOut)
     end
     if q.dungeon then
         local dEntry = ns.entries[q.dungeon]
-        catsOut["Dungeon"] = true
-        if dEntry then namesOut[ns.EntryName(dEntry)] = true end
+        local cat = dEntry and IMPORTANT_CATS[dEntry.category]
+        if cat then
+            catsOut[cat] = true
+            namesOut[ns.EntryName(dEntry)] = true
+        end
     end
 end
 
@@ -202,7 +192,7 @@ local function analyzeQuest(questID)
     local def = ns.FindQuestDef(questID)
     if not def then return nil end
 
-    local pendingItems, seenItems = false, {}
+    local pendingItemIds, seenItems = {}, {}
     local acc = {
         def = def,
         selfXP = ns.QuestXP(questID),
@@ -228,7 +218,7 @@ local function analyzeQuest(questID)
         for _, itemId in ipairs(ns.RewardItemIds(r)) do
             local name, _, quality = getItemInfo(itemId)
             if not name or not quality then
-                pendingItems = true
+                pendingItemIds[itemId] = true
                 requestItemLoad(itemId)
             end
             quality = quality or 0
@@ -252,10 +242,19 @@ local function analyzeQuest(questID)
 
     local followups, visited = collectFollowups(questID)
     acc.followups = followups
+    local minLvl = def.level or def.minLevel
+    local maxLvl = minLvl
     for _, child in ipairs(followups) do
         inspectRewards(child, true)
         recordQuestMeta(child, acc.importantCats, acc.importantNames)
+        local l = child.level or child.minLevel
+        if l then
+            if not minLvl or l < minLvl then minLvl = l end
+            if not maxLvl or l > maxLvl then maxLvl = l end
+        end
     end
+    acc.minLevel = minLvl
+    acc.maxLevel = maxLvl
 
     table.sort(acc.items, function(a, b)
         if a.quality ~= b.quality then return a.quality > b.quality end
@@ -291,7 +290,7 @@ local function analyzeQuest(questID)
     acc.startZone = areaName(startArea)
     acc.finishZone = areaName(finishArea)
     acc.crossZone = (startArea ~= nil and finishArea ~= nil and startArea ~= finishArea)
-    acc.pendingItems = pendingItems
+    acc.pendingItemIds = pendingItemIds
     acc.verdict, acc.verdictColor, acc.verdictHint = pickVerdict(acc, def.breadcrumbFor ~= nil)
 
     return acc
@@ -301,12 +300,12 @@ ns.AnalyzeQuestOffer = analyzeQuest
 
 -- UI frame attached next to QuestFrame
 local panel, currentQuestID, refreshPending
-local waitingItems = false
+local pendingItems = {}
 local lastFromQuestFrame = false
 
 local function openInCompletao(id)
     if id and not ns.UI_ShowQuest(id) then
-        ns.Print(L["Quest #%d is not available in Completao."]:format(id))
+        ns.Print(L["Not in Completao!!'s data."])
     end
 end
 
@@ -447,10 +446,10 @@ local function renderPreview(questID, fromQuestFrame, preserveScroll)
 
     local info = analyzeQuest(questID)
     if not info then
-        waitingItems = false
+        pendingItems = {}
         p.verdictFS:SetText(L["NOT IN DATABASE"])
         p.verdictFS:SetTextColor(T.rgba("muted"))
-        p.body:SetText(L["Quest #%d is not in Completao's database."]:format(questID or 0))
+        p.body:SetText(L["Not in Completao!!'s data."])
         for _, row in ipairs(p.itemRows) do row:Hide() end
         p.showBtn:Hide()
         p.targetBtn:Hide()
@@ -463,7 +462,7 @@ local function renderPreview(questID, fromQuestFrame, preserveScroll)
         return
     end
 
-    waitingItems = info.pendingItems == true
+    pendingItems = info.pendingItemIds or {}
     p.verdictFS:SetText(info.verdict)
     p.verdictFS:SetTextColor(T.rgba(info.verdictColor))
 
@@ -513,17 +512,8 @@ local function renderPreview(questID, fromQuestFrame, preserveScroll)
             lines[#lines + 1] = T.code("ready") .. L["Unlocks / Instance:"] .. "|r " .. table.concat(highlights, ", ")
         end
 
-        local minLvl = info.def.level or info.def.minLevel
-        local maxLvl = minLvl
-        for _, q in ipairs(info.followups) do
-            local l = q.level or q.minLevel
-            if l then
-                if not minLvl or l < minLvl then minLvl = l end
-                if not maxLvl or l > maxLvl then maxLvl = l end
-            end
-        end
-        if minLvl and maxLvl and maxLvl > minLvl then
-            lines[#lines + 1] = T.code("muted") .. L["Chain levels: %d-%d"]:format(minLvl, maxLvl) .. "|r"
+        if info.minLevel and info.maxLevel and info.maxLevel > info.minLevel then
+            lines[#lines + 1] = T.code("muted") .. L["Chain levels: %d-%d"]:format(info.minLevel, info.maxLevel) .. "|r"
         end
     end
 
@@ -544,7 +534,7 @@ local function renderPreview(questID, fromQuestFrame, preserveScroll)
     for i = 1, MAX_NOTABLE_ITEMS do
         local row, item = p.itemRows[i], shownItems[i]
         if item then
-            local hex = QUALITY_COLORS[item.quality] or "ffffff"
+            local hex = qualityHex(item.quality)
             local tag = item.isFollowup and (" (" .. L["follow-up"] .. ")") or (" (" .. L["this quest"] .. ")")
             row.itemId = item.id
             row.fs:SetText(("|cff%s[%s]|r%s%s|r"):format(hex, item.name or ("Item #" .. item.id), T.code("muted"), tag))
@@ -595,16 +585,18 @@ ns.QuestOfferPreview_Frame = function() return panel end
 
 local function hidePreview()
     currentQuestID = nil
-    waitingItems = false
+    pendingItems = {}
     if panel then panel:Hide() end
 end
 
-local function scheduleRefresh()
-    if not waitingItems or refreshPending or not (panel and panel:IsShown() and currentQuestID) then return end
+local function scheduleRefresh(itemId)
+    if not (itemId and pendingItems[itemId]) then return end
+    pendingItems[itemId] = nil
+    if refreshPending or not (panel and panel:IsShown() and currentQuestID) then return end
     refreshPending = true
     C_Timer.After(0.15, function()
         refreshPending = false
-        if waitingItems and panel and panel:IsShown() and currentQuestID then
+        if panel and panel:IsShown() and currentQuestID then
             renderPreview(currentQuestID, lastFromQuestFrame, true)
         end
     end)
@@ -617,12 +609,12 @@ events:RegisterEvent("QUEST_GREETING")
 events:RegisterEvent("QUEST_PROGRESS")
 events:RegisterEvent("QUEST_COMPLETE")
 events:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-events:SetScript("OnEvent", function(_, event)
+events:SetScript("OnEvent", function(_, event, arg1)
     if event == "QUEST_DETAIL" then
         local qid = GetQuestID and GetQuestID()
         if qid and qid > 0 then renderPreview(qid, true) else hidePreview() end
     elseif event == "GET_ITEM_INFO_RECEIVED" then
-        scheduleRefresh()
+        scheduleRefresh(arg1)
     else
         hidePreview()
     end

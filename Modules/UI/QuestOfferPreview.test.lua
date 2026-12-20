@@ -30,6 +30,8 @@ describe("QuestOfferPreview", function()
             [302] = { xp = 2000, items = { 5002 } },
             [303] = { xp = 3500 },
             [401] = { xp = 500 },
+            [501] = { xp = 1500 },
+            [601] = { xp = 1500, items = { 9999 } },
         }
         WowMock.items[5001] = { name = "Blue Blade", quality = 3 }
         WowMock.items[5002] = { name = "Green Boots", quality = 2 }
@@ -46,6 +48,8 @@ describe("QuestOfferPreview", function()
             { id = 303, name = "Choice B", level = 21, requires = { 301 }, exclusiveTo = { 302 } },
             { id = 401, name = "Horde Breadcrumb", level = 20, breadcrumbFor = 402 },
             { id = 402, name = "Horde Target", level = 20, faction = "Horde" },
+            { id = 501, name = "Warsong Mission", level = 25, dungeon = "wsg" },
+            { id = 601, name = "Uncached Reward", level = 20 },
         })
 
         -- Register quest 203 in a dungeon entry *after* the zone entry to verify multi-entry detection
@@ -53,6 +57,8 @@ describe("QuestOfferPreview", function()
         ns.AddQuests("ulda", {
             { id = 203, name = "Dungeon Finale", level = 42, requires = { 202 } },
         })
+
+        ns.RegisterEntry({ id = "wsg", name = "Warsong Gulch", category = "battlegrounds" })
         return ns
     end
 
@@ -96,6 +102,15 @@ describe("QuestOfferPreview", function()
         assert.is_true(info.importantNames["Uldaman"])
         assert.are.equal(1, #info.followups)
         assert.are.equal(5000, info.totalXP)
+        assert.are.equal(38, info.minLevel)
+        assert.are.equal(42, info.maxLevel)
+    end)
+
+    it("respects battleground category when q.dungeon points to a battleground entry", function()
+        loadWithFixtures()
+        local info = ns.AnalyzeQuestOffer(501)
+        assert.are.equal("BATTLEGROUND CHAIN", info.verdict)
+        assert.is_true(info.importantNames["Warsong Gulch"])
     end)
 
     it("collapses mutually exclusive follow-ups instead of double-counting them", function()
@@ -108,7 +123,6 @@ describe("QuestOfferPreview", function()
 
     it("deduplicates identical reward items across chain steps", function()
         loadWithFixtures()
-        -- Remove exclusiveTo so both 301 and 302 (both rewarding item 5002) are counted
         ns.FindQuestDef(302).exclusiveTo = nil
         ns.FindQuestDef(303).exclusiveTo = nil
         local info = ns.AnalyzeQuestOffer(301)
@@ -132,13 +146,18 @@ describe("QuestOfferPreview", function()
         assert.is_false(panel:IsShown())
     end)
 
-    it("does not re-render on GET_ITEM_INFO_RECEIVED when no items are pending", function()
+    it("only refreshes on GET_ITEM_INFO_RECEIVED for pending reward item ids", function()
         loadWithFixtures()
-        _G.GetQuestID = function() return 102 end
+        _G.GetQuestID = function() return 601 end
         FireEvent("QUEST_DETAIL")
         local panel = ns.QuestOfferPreview_Frame()
-        panel.scroll:SetVerticalScroll(20)
-        FireEvent("GET_ITEM_INFO_RECEIVED")
-        assert.are.equal(20, panel.scroll:GetVerticalScroll())
+        local before = WowMock.requestedItems
+        -- Unrelated item event should not trigger a re-render or extra item request
+        FireEvent("GET_ITEM_INFO_RECEIVED", 12345)
+        assert.are.equal(before, WowMock.requestedItems)
+        -- Resolving the actual pending item updates the panel
+        WowMock.items[9999] = { name = "Resolved Ring", quality = 3 }
+        FireEvent("GET_ITEM_INFO_RECEIVED", 9999)
+        assert.is_true(panel.itemRows[1]:IsShown())
     end)
 end)

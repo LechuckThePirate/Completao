@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.2
+
+- Fixed: on WoW Forever, about 50 more quests show their rewards.
+
 ## 2.5.1
 
 - New: on WoW Forever, the new dungeons have their quests: The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold and Shaper's Terrace, about 100 quests, around 50 of them shown nowhere before. The City of Dalaran keeps its dungeon quests; the city's own quests (Unstable Magic and the like) stay in Alterac Mountains. The entrances of all nine new dungeons are marked at their spot, not just their zone.

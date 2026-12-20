@@ -155,9 +155,21 @@ describe("QuestOfferPreview", function()
         -- Unrelated item event should not trigger a re-render or extra item request
         FireEvent("GET_ITEM_INFO_RECEIVED", 12345)
         assert.are.equal(before, WowMock.requestedItems)
+        -- Failed item load should not trigger an extra request
+        FireEvent("GET_ITEM_INFO_RECEIVED", 9999, false)
+        assert.are.equal(before, WowMock.requestedItems)
         -- Resolving the actual pending item updates the panel
         WowMock.items[9999] = { name = "Resolved Ring", quality = 3 }
-        FireEvent("GET_ITEM_INFO_RECEIVED", 9999)
+        FireEvent("GET_ITEM_INFO_RECEIVED", 9999, true)
         assert.is_true(panel.itemRows[1]:IsShown())
+    end)
+
+    it("does not show on QUEST_DETAIL when disabled in preferences", function()
+        loadWithFixtures()
+        ns.char = { questOfferPreview = false }
+        _G.GetQuestID = function() return 202 end
+        FireEvent("QUEST_DETAIL")
+        local panel = ns.QuestOfferPreview_Frame()
+        assert.is_true(panel == nil or not panel:IsShown())
     end)
 end)

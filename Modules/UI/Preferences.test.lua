@@ -45,7 +45,7 @@ describe("Preferences", function()
         -- click-through in combat, click-through while moving, autofocus tracked quests, live focus, follow
         -- Blizzard's tracker, focusing here also sets Blizzard's tracker, hide categories with nothing to do, hide
         -- Blizzard's tracker, Tab targets quest creatures first, focus window on parchment, quest helpers
-        assert.are.equal(23, #checks) -- (then same filters in every view, hide the focus window in combat, Questie opens here, the four helpers)
+        assert.are.equal(24, #checks) -- (then same filters, focus in combat, Questie opens here, the four helpers, quest offer preview)
         assert.is_true(checks[16]:GetChecked()) -- the quest helpers are on by default
         checks[16]:SetChecked(false); checks[16]:Click()
         assert.is_true(ns.char.helpersOff)
@@ -118,6 +118,11 @@ describe("Preferences", function()
         assert.is_false(checks[19]:GetChecked())
         checks[19]:SetChecked(true); checks[19]:Click()
         assert.is_true(ns.char.questieOpensHere)
+        assert.is_true(checks[24]:GetChecked()) -- quest offer preview is on by default
+        checks[24]:SetChecked(false); checks[24]:Click()
+        assert.is_false(ns.char.questOfferPreview)
+        checks[24]:SetChecked(true); checks[24]:Click()
+        assert.is_true(ns.char.questOfferPreview)
         checks[19]:SetChecked(false); checks[19]:Click()
         assert.is_nil(ns.char.questieOpensHere)
         -- the four helpers under "Quest helpers", each on its own and on by default
@@ -177,7 +182,7 @@ describe("Preferences", function()
                 end
             end
         end
-        assert.are.equal(26, total) -- 23 checkboxes and 3 sliders
+        assert.are.equal(27, total) -- 24 checkboxes and 3 sliders
     end)
 
     it("the opacity while moving comes from the slider", function()

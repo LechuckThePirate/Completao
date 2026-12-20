@@ -345,8 +345,8 @@ ns.AddLocale({ "deDE" }, {
     ["DUNGEON CHAIN"] = "DUNGEON-REIHE",
     ["EPIC REWARD AHEAD"] = "EPISCHE BELOHNUNG IN AUSSICHT",
     ["follow-up"] = "Folgequest",
-    ["Follow-up chain rewards a Rare (blue) item."] = "Folgequests belohnen mit einem seltenen (blauen) Gegenstand.",
-    ["Follow-up chain rewards an Epic item."] = "Folgequests belohnen mit einem epischen Gegenstand.",
+    ["Follow-up chain rewards a Rare (blue) item."] = "Die Folgequests geben einen seltenen (blauen) Gegenstand.",
+    ["Follow-up chain rewards an Epic item."] = "Die Folgequests geben einen epischen Gegenstand.",
     ["from %s"] = "aus %s",
     ["Leads into or belongs to a dungeon questline."] = "Führt in eine Dungeon-Questreihe oder gehört dazu.",
     ["Longer chain with solid downstream XP."] = "Längere Reihe mit ordentlichen Folge-EP.",
@@ -373,4 +373,6 @@ ns.AddLocale({ "deDE" }, {
     ["Unlocks / Instance:"] = "Schaltet frei / Instanz:",
     ["Unlocks follow-up quest(s)."] = "Schaltet Folgequest(s) frei.",
     ["Usage: /completao check <questID>"] = "Verwendung: /completao check <questID>",
+    ["Item #%d"] = "Gegenstand #%d",
+    ["Show quest offer preview card"] = "Quest-Vorschaukarte bei Questangeboten zeigen",
 })

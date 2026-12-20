@@ -72,11 +72,12 @@ end
 -- Lazily built global indices (static after addon load):
 --   childrenOf[parentQuestId] = { childQuestDef, ... }
 --   entriesOfQuest[questId]   = { entry, ... } (every entry the quest appears in)
-local childrenOf, entriesOfQuest
+--   medianXPByLevel[level]    = median non-zero quest XP at that level (for level-relative thresholds)
+local childrenOf, entriesOfQuest, medianXPByLevel
 local function ensureGraphIndex()
     if childrenOf then return end
-    childrenOf, entriesOfQuest = {}, {}
-    local seen = {}
+    childrenOf, entriesOfQuest, medianXPByLevel = {}, {}, {}
+    local seen, xpByLevel = {}, {}
     for _, e in ipairs(ns.entryList or {}) do
         for _, q in ipairs(e.quests or {}) do
             local eList = entriesOfQuest[q.id]
@@ -85,6 +86,13 @@ local function ensureGraphIndex()
 
             if not seen[q.id] then
                 seen[q.id] = true
+                local lvl = q.level or q.minLevel
+                local xp = ns.QuestXP(q.id)
+                if lvl and lvl > 0 and xp > 0 then
+                    local bucket = xpByLevel[lvl]
+                    if not bucket then bucket = {}; xpByLevel[lvl] = bucket end
+                    bucket[#bucket + 1] = xp
+                end
                 for _, parentId in ipairs(ns.ParentsOf(q)) do
                     local list = childrenOf[parentId]
                     if not list then list = {}; childrenOf[parentId] = list end
@@ -93,6 +101,19 @@ local function ensureGraphIndex()
             end
         end
     end
+    for lvl, bucket in pairs(xpByLevel) do
+        if #bucket >= 3 then
+            table.sort(bucket)
+            medianXPByLevel[lvl] = bucket[math.ceil(#bucket / 2)]
+        end
+    end
+end
+
+local function normalXPForLevel(level)
+    if level and medianXPByLevel and medianXPByLevel[level] then
+        return medianXPByLevel[level]
+    end
+    return math.max(100, (level or 1) * 60)
 end
 
 -- Greedy deduplication across mutually exclusive quests (q.exclusiveTo): sort by highest XP
@@ -160,6 +181,7 @@ end
 
 local function pickVerdict(acc, isBreadcrumb)
     local n = #acc.followups
+    local normalXP = normalXPForLevel(acc.def.level or acc.def.minLevel)
     if isBreadcrumb and n == 0 then
         return L["SKIPPABLE BREADCRUMB"], "active",
             L["Optional pointer quest. You can pick up the target quest directly when you visit that zone."]
@@ -175,12 +197,12 @@ local function pickVerdict(acc, isBreadcrumb)
         return L["EPIC REWARD AHEAD"], "ready", L["Follow-up chain rewards an Epic item."]
     elseif acc.followupBestQuality >= 3 then
         return L["RARE REWARD AHEAD"], "ready", L["Follow-up chain rewards a Rare (blue) item."]
-    elseif n >= 3 or acc.followupXP >= 4000 then
+    elseif n >= 3 or acc.followupXP >= normalXP * 2.5 then
         return L["BIG CHAIN (%d FOLLOW-UPS)"]:format(n), "ready", L["Longer chain with solid downstream XP."]
     elseif n >= 1 then
         local label = (n == 1) and L["CHAIN (1 FOLLOW-UP)"] or L["CHAIN (%d FOLLOW-UPS)"]:format(n)
         return label, "goldLight", L["Unlocks follow-up quest(s)."]
-    elseif acc.crossZone and acc.selfXP < 1200 and acc.bestQuality < 3 then
+    elseif acc.crossZone and acc.selfXP < normalXP * 0.6 and acc.bestQuality < 3 then
         return L["CROSS-ZONE DEAD END"], "danger", L["Sends you to another zone for low XP and no follow-up quests."]
     end
     return L["STANDALONE QUEST"], "muted", L["No follow-up quests."]
@@ -470,10 +492,10 @@ local function renderPreview(questID, fromQuestFrame, preserveScroll)
 
     -- This quest summary
     local selfParts = {}
-    if info.selfXP > 0 then selfParts[#selfParts + 1] = formatNumber(info.selfXP) .. " XP" end
+    if info.selfXP > 0 then selfParts[#selfParts + 1] = formatNumber(info.selfXP) .. " " .. L["XP"] end
     if info.selfMoney > 0 then selfParts[#selfParts + 1] = ns.CoinString(info.selfMoney) end
     lines[#lines + 1] = "\n" .. T.code("gold") .. L["This quest:"] .. "|r "
-        .. (#selfParts > 0 and table.concat(selfParts, "  ") or "0 XP")
+        .. (#selfParts > 0 and table.concat(selfParts, "  ") or ("0 " .. L["XP"]))
 
     if info.finishZone then
         if info.crossZone then
@@ -537,7 +559,8 @@ local function renderPreview(questID, fromQuestFrame, preserveScroll)
             local hex = qualityHex(item.quality)
             local tag = item.isFollowup and (" (" .. L["follow-up"] .. ")") or (" (" .. L["this quest"] .. ")")
             row.itemId = item.id
-            row.fs:SetText(("|cff%s[%s]|r%s%s|r"):format(hex, item.name or ("Item #" .. item.id), T.code("muted"), tag))
+            row.fs:SetText(("|cff%s[%s]|r%s%s|r"):format(
+                hex, item.name or L["Item #%d"]:format(item.id), T.code("muted"), tag))
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", prevAnchor, "BOTTOMLEFT", 0, i == 1 and -4 or -2)
             row:SetPoint("TOPRIGHT", prevAnchor, "BOTTOMRIGHT", 0, i == 1 and -4 or -2)
@@ -589,7 +612,10 @@ local function hidePreview()
     if panel then panel:Hide() end
 end
 
-local function scheduleRefresh(itemId)
+ns.QuestOfferPreview_Hide = hidePreview
+
+local function scheduleRefresh(itemId, success)
+    if success == false then return end
     if not (itemId and pendingItems[itemId]) then return end
     pendingItems[itemId] = nil
     if refreshPending or not (panel and panel:IsShown() and currentQuestID) then return end
@@ -609,12 +635,16 @@ events:RegisterEvent("QUEST_GREETING")
 events:RegisterEvent("QUEST_PROGRESS")
 events:RegisterEvent("QUEST_COMPLETE")
 events:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-events:SetScript("OnEvent", function(_, event, arg1)
+events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "QUEST_DETAIL" then
+        if ns.char and ns.char.questOfferPreview == false then
+            hidePreview()
+            return
+        end
         local qid = GetQuestID and GetQuestID()
         if qid and qid > 0 then renderPreview(qid, true) else hidePreview() end
     elseif event == "GET_ITEM_INFO_RECEIVED" then
-        scheduleRefresh(arg1)
+        scheduleRefresh(arg1, arg2)
     else
         hidePreview()
     end

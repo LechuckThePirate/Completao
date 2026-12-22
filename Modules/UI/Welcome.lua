@@ -12,10 +12,7 @@ local ISSUES_URL = "https://github.com/LechuckThePirate/Completao/issues"
 -- Mirrors the latest entry in CHANGELOG.md -- update this alongside it (and the version bump) on every
 -- release; shown as-is, scrollable, in the window below.
 local LATEST_CHANGELOG_TEXT = table.concat({
-    "- New: the new dungeons of WoW Forever have their quests: The Drowned City, Krol'dok Stronghold, Alcaz Prison, " ..
-        "Blackmaw Hold and Shaper's Terrace, about 100 quests. The City of Dalaran's own quests stay in Alterac Mountains, " ..
-        "and the entrances of all nine new dungeons are marked at their spot.",
-    "- Fixed: a reward of a fraction of reputation is shown rounded.",
+    "- Fixed: on WoW Forever, about 50 more quests show their rewards.",
 }, "\n")
 
 -- The other addons of the same author, shown with their links.

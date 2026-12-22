@@ -7,7 +7,7 @@ local _, ns = ...
 local SWITCHABLE = {
     windowAlpha = true, fadeAlpha = true, fadeAlphaCombat = true, quiet = true, minimap = true, zoom = true, window = true,
     filters = true, viewFilters = true, sharedFilters = true, distanceUnit = true,
-    openWithQuestLog = true, openOnQuestLog = true, clickThroughCombat = true, clickThroughMoving = true,
+    openWithQuestLog = true, openOnQuestLog = true, questOfferPreview = true, clickThroughCombat = true, clickThroughMoving = true,
     sideCollapsed = true, focusWindow = true, focusLocked = true, focusAuto = true, focusLive = true, followBlizzardFocus = true,
     setBlizzardFocus = true, hideDone = true, hideBlizzardTracker = true, tabTarget = true, helpersOff = true, helpersDisabled = true, consolidateAlts = true,
 }

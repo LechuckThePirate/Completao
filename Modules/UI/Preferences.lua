@@ -320,6 +320,14 @@ local function create()
         end
     end
 
+    -- on unless switched off: shows the quest offer preview card next to Blizzard's QuestFrame
+    widgets[#widgets + 1] = makeCheck(general, -268, L["Show quest offer preview card"],
+        function() return ns.char.questOfferPreview ~= false end,
+        function(value)
+            ns.char.questOfferPreview = value
+            if not value and ns.QuestOfferPreview_Hide then ns.QuestOfferPreview_Hide() end
+        end)
+
     -- the maintenance buttons, at the foot under every tab
     local footer = prefs:CreateTexture(nil, "ARTWORK")
     footer:SetColorTexture(T.rgba("brass"))

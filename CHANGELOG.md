@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New: quest offer preview card next to the NPC quest window (`QUEST_DETAIL`) showing whether an offered quest is a standalone quest, a cross-zone dead end, a skippable breadcrumb, or the start of a chain, along with downstream XP/gold, dungeon/raid/class unlocks, chain level range, notable item rewards, and a button to open it in Completao!! (`/completao check <questID>` previews any quest manually).
+
 ## 2.5.2
 
 - Fixed: on WoW Forever, about 50 more quests show their rewards.

@@ -376,4 +376,8 @@ ns.AddLocale({ "esES", "esMX" }, {
     ["Usage: /completao check <questID>"] = "Uso: /completao check <questID>",
     ["Item #%d"] = "Objeto #%d",
     ["Show quest offer preview card"] = "Mostrar resumen al recibir una misión",
+    ["Click to open in Completao!! (or Alt+Click any quest)"] = "Clic para abrir en Completao!! (o Alt+Clic en cualquier misión)",
+    ["Completao!!"] = "Completao!!",
+    ["Select a quest in your log."] = "Selecciona una misión en tu registro.",
+    ["Show in Completao!!"] = "Ver en Completao!!",
 })

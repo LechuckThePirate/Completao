@@ -1773,15 +1773,24 @@ end
 ns.UI_QuestSelected = onQuestSelected
 if QuestMapFrame_ShowQuestDetails then hooksecurefunc("QuestMapFrame_ShowQuestDetails", onQuestSelected) end
 
+-- Resolves the questID for a clicked row button in the classic Quest Log (nil for headers or empty rows).
+function ns.QuestLogButtonQuestID(button)
+    local offset = QuestLogListScrollFrame and FauxScrollFrame_GetOffset and FauxScrollFrame_GetOffset(QuestLogListScrollFrame) or 0
+    local index = button and button.GetID and button:GetID() + offset
+    local info = index and index > 0 and C_QuestLog.GetInfo(index)
+    if info and not info.isHeader and info.questID and info.questID > 0 then
+        return info.questID
+    end
+    return nil
+end
+
 -- The classic log's title buttons: the row clicked is the button's id plus the list's scroll offset. A click on a
 -- header (it folds the header) and a modified click (shift links the quest in chat) don't open anything.
 function ns.UI_QuestLogTitleClicked(button, mouseButton)
     if mouseButton and mouseButton ~= "LeftButton" then return end
     if IsModifiedClick and IsModifiedClick() then return end
-    local offset = QuestLogListScrollFrame and FauxScrollFrame_GetOffset and FauxScrollFrame_GetOffset(QuestLogListScrollFrame) or 0
-    local index = button and button.GetID and button:GetID() + offset
-    local info = index and index > 0 and C_QuestLog.GetInfo(index)
-    if info and not info.isHeader then onQuestSelected(info.questID) end
+    local questID = ns.QuestLogButtonQuestID(button)
+    if questID then onQuestSelected(questID) end
 end
 if QuestLogTitleButton_OnClick then hooksecurefunc("QuestLogTitleButton_OnClick", ns.UI_QuestLogTitleClicked) end
 

@@ -12,11 +12,10 @@ local ISSUES_URL = "https://github.com/LechuckThePirate/Completao/issues"
 -- Mirrors the latest entry in CHANGELOG.md -- update this alongside it (and the version bump) on every
 -- release; shown as-is, scrollable, in the window below.
 local LATEST_CHANGELOG_TEXT = table.concat({
-    "- New: a preview card beside the window of an NPC that offers a quest: whether it stands alone or starts a chain, " ..
-        "what the chain gives and unlocks, and a button to open it in Completao!!. It can be turned off in the preferences.",
-    "- New: right-click a quest in the map's quest log for \"Show in Completao!!\"; hovering it says where it stands in " ..
-        "its chain, and Alt+Click opens it.",
-    "- Fixed: on WoW Forever, about 25 more quests show their experience reward.",
+    "- New: on WoW Forever, 20 more quests, 15 of them the level 60 class quests of the Horde in Mount Hyjal " ..
+        "(\"Blood Pact\", \"A Kingly Tribute\", \"The Path of Frost\"...).",
+    "- Fixed: on WoW Forever, about 55 quests that did not say where they end now show it, with its spot on the map.",
+    "- New: Ruins of Lordaeron also shows \"A Recipe For Death\", the chain \"The New Plague\" requires.",
 }, "\n")
 
 -- The other addons of the same author, shown with their links.

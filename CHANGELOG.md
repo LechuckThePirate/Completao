@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.1
+
+- New: on WoW Forever, 20 more quests, 15 of them the level 60 class quests of the Horde in Mount Hyjal ("Blood Pact", "A Kingly Tribute", "The Path of Frost"...).
+- Fixed: on WoW Forever, about 55 quests that did not say where they end now show it, with its spot on the map.
+- New: Ruins of Lordaeron also shows "A Recipe For Death", the chain "The New Plague" requires.
+
 ## 2.6.0
 
 - New: right-click a quest in the map quest log to choose **Show in Completao!!** (with a chain summary tooltip), see a one-line Completao!! chain status on quest row hover, or **Alt+Click** any quest in the log even without Quest Log sync.

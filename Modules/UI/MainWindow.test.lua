@@ -693,20 +693,22 @@ describe("MainWindow", function()
     end)
 
     it("a locked node whose requirement is in another zone says which, in red, instead of just Locked", function()
-        WowMock.Reset()
-        WowMock.faction = "Horde"
-        WowMock.race = { "Undead", "Scourge", 5 }
-        ns = OpenAddon("rol")
+        -- quests of its own: which entries a real one is in changes with QuestieDB's data
+        ns.RegisterEntry({ id = "z900a", name = "Zone A", category = "zones" })
+        ns.RegisterEntry({ id = "z900b", name = "Zone B", category = "zones" })
+        ns.AddQuests("z900a", { { id = 900101, name = "Start" } })
+        ns.AddQuests("z900b", { { id = 900102, name = "Continue", requires = { 900101 } } })
         ns.char.filters = {}
-        ns.UI_Refresh()
-        local node = ShownNodes()[95216]
+        ns.UI_SelectEntry("z900b")
+        local node = ShownNodes()[900102]
         assert.is_not_nil(node)
+        assert.is_nil(ShownNodes()[900101])
         assert.are.equal("locked", node.status)
-        assert.matches("^Requires: A Recipe For Death %(3/3%)", node.sub._text)
-        WowMock.done[451] = true
+        assert.matches("^Requires: Start", node.sub._text)
+        WowMock.done[900101] = true
         ns.UI_Refresh()
-        assert.are_not.equal("locked", ShownNodes()[95216].status)
-        assert.is_nil(ShownNodes()[95216].sub._text:find("Requires", 1, true))
+        assert.are_not.equal("locked", ShownNodes()[900102].status)
+        assert.is_nil(ShownNodes()[900102].sub._text:find("Requires", 1, true))
     end)
 
     it("a tree smaller than the view sits in its middle", function()

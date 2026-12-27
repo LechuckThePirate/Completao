@@ -340,17 +340,24 @@ describe("QuestPanel", function()
         assert.are.equal("locked", status)
         assert.matches("^Requires: A Recipe For Death %(3/3%)", reasons[1])
         ns.Detail_Show(plague)
-        local text = panelText()
-        assert.is_truthy(text:find("|cffff5555Requires: |Hcompletao:quest:451|hA Recipe For Death (3/3)", 1, true))
+        assert.is_truthy(panelText():find("|cffff5555Requires: |Hcompletao:quest:451|hA Recipe For Death (3/3)", 1, true))
+        -- the link, with quests of its own: which entries a real one is in changes with QuestieDB's data
+        ns.RegisterEntry({ id = "z900a", name = "Zone A", category = "zones" })
+        ns.RegisterEntry({ id = "z900b", name = "Zone B", category = "zones" })
+        ns.AddQuests("z900a", { { id = 900101, name = "Start" } })
+        ns.AddQuests("z900b", { { id = 900102, name = "Continue", requires = { 900101 } } })
+        local continue = ns.FindQuestDef(900102)
+        ns.Detail_Show(continue)
+        assert.is_truthy(panelText():find("|cffff5555Requires: |Hcompletao:quest:900101|hStart", 1, true))
         local content = WowMock.Find(function(f) return f._scripts.OnHyperlinkClick and f._parent and f._parent._kind == "ScrollFrame" end)
-        content._scripts.OnHyperlinkClick(content, "completao:quest:451")
-        assert.are.equal(451, ns.Detail_Current().id)
-        assert.are.equal("z130", ns.char.selected) -- its own zone's tree, the chain
+        content._scripts.OnHyperlinkClick(content, "completao:quest:900101")
+        assert.are.equal(900101, ns.Detail_Current().id)
+        assert.are.equal("z900a", ns.char.selected) -- its own zone's tree, the chain
         assert.is_true(ns.UI_InChainView())
         -- done: green, no "Requires"
-        WowMock.done[451] = true
-        ns.Detail_Show(plague)
-        assert.is_truthy(panelText():find("|cff33cc33|Hcompletao:quest:451|hA Recipe For Death", 1, true))
+        WowMock.done[900101] = true
+        ns.Detail_Show(continue)
+        assert.is_truthy(panelText():find("|cff33cc33|Hcompletao:quest:900101|hStart", 1, true))
         assert.is_nil(panelText():find("Requires: |Hcompletao", 1, true))
     end)
 
